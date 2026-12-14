@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Готов ли ты встречать Новый год?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #f7f6ff;
+      background: #080e29;
+      font-synthesis: none;
+      --muted: #c9cde9;
+      --gold: #ffe3a2;
+      --ice: #89f0ed;
+      --line: #727fb56b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    h1, h2, p { margin: 0; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .winter, .celebration {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .winter {
+      background:
+        radial-gradient(ellipse at 12% 25%, #502d82 0%, transparent 58%),
+        radial-gradient(ellipse at 88% 55%, #155477 0%, transparent 55%),
+        radial-gradient(ellipse at 67% 5%, #20408a 0%, transparent 46%),
+        #080e29;
+      background-size: 145% 145%;
+      animation: winter-light 36s ease-in-out infinite alternate;
+    }
+
+    .winter::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background:
+        radial-gradient(circle at 8% 12%, #def9ffb5 0 1px, transparent 2px),
+        radial-gradient(circle at 14% 64%, #a1e9faab 0 1px, transparent 2px),
+        radial-gradient(circle at 23% 82%, #ffe1a8b5 0 1.5px, transparent 3px),
+        radial-gradient(circle at 31% 15%, #cadbffad 0 1px, transparent 2px),
+        radial-gradient(circle at 56% 90%, #d2f0ff9c 0 1px, transparent 2px),
+        radial-gradient(circle at 74% 21%, #ffe1a8b5 0 1px, transparent 2px),
+        radial-gradient(circle at 87% 76%, #a1e9fa9c 0 1.5px, transparent 3px),
+        radial-gradient(circle at 94% 28%, #e1e7ffad 0 1px, transparent 2px);
+    }
+
+    .drift {
+      position: absolute;
+      color: #e2ecff;
+      line-height: 1;
+      opacity: .14;
+      user-select: none;
+      animation: drift 46s ease-in-out infinite alternate;
+    }
+
+    .flake-one { top: 10%; left: 3%; font-size: clamp(75px, 12vw, 175px); }
+    .flake-two { top: 57%; right: 2%; font-size: clamp(85px, 13vw, 190px); animation-delay: -18s; }
+    .star-one { bottom: 8%; left: 10%; font-size: clamp(50px, 8vw, 100px); color: var(--gold); animation-delay: -26s; }
+
+    .winter-ball {
+      width: clamp(75px, 10vw, 144px);
+      aspect-ratio: 1;
+      top: 12%;
+      right: 7%;
+      border: 1px solid #d6e5ff;
+      border-radius: 50%;
+      background: radial-gradient(circle at 28% 22%, #d8c6ff, transparent 42%), linear-gradient(145deg, #7a7ee7, #33549d);
+      animation-delay: -10s;
+    }
+
+    .winter-ball::before {
+      position: absolute;
+      content: "";
+      width: 23%;
+      height: 14%;
+      top: -12%;
+      left: 38.5%;
+      border-radius: 4px 4px 0 0;
+      background: #cedeef;
+    }
+
+    @keyframes winter-light { from { background-position: 0% 40%; } to { background-position: 94% 63%; } }
+    @keyframes drift {
+      from { transform: translate3d(-5px, -12px, 0) rotate(-12deg); }
+      to { transform: translate3d(27px, 26px, 0) rotate(15deg); }
+    }
+
+    .layout {
+      position: relative;
+      width: min(1056px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 54px) 0 38px;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      padding: 0 1px;
+      margin-bottom: clamp(17px, 3.2vw, 29px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: clamp(12px, 2.4vw, 14px);
+      font-weight: 720;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      color: var(--gold);
+      background: #e6acf219;
+      border: 1px solid #e6c1ee52;
+      border-radius: 10px;
+      font-size: 20px;
+      line-height: 1;
+      box-shadow: 0 0 19px #e2aef828;
+    }
+
+    .masthead-note {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 550;
+    }
+
+    .masthead-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 17px;
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #d6c9ff55;
+      border-radius: 12px;
+      background: #171d3ee8;
+      color: #eeeaff;
+      font-size: 13px;
+      line-height: 1.15;
+      transition: background .2s, border-color .2s;
+    }
+
+    .sound-toggle[aria-pressed="true"] { border-color: #efc78089; color: var(--gold); }
+    .sound-toggle span:first-child { font-size: 18px; line-height: 1; }
+
+    @media (hover: hover) {
+      .sound-toggle:hover { background: #30305c; }
+    }
+
+    @media (max-width: 470px) {
+      .masthead { align-items: flex-start; }
+      .masthead-tools { width: 100%; justify-content: space-between; }
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background-color: #101636f5;
+      box-shadow: 0 22px 65px #03061c77, inset 0 1px #e3dcff1c;
+    }
+
+    .intro {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: clamp(440px, 48vw, 540px);
+      padding: clamp(27px, 5.2vw, 62px);
+      background-image: radial-gradient(ellipse at 83% 63%, #51388c82, transparent 63%),
+                        radial-gradient(ellipse at 95% 0%, #226e8e41, transparent 51%),
+                        linear-gradient(140deg, #21183c, transparent 69%);
+    }
+
+    .intro-copy { position: relative; z-index: 1; }
+
+    .intro h1 {
+      font-size: clamp(47px, 6.35vw, 86px);
+      font-weight: 820;
+      letter-spacing: -.075em;
+      line-height: .99;
+    }
+
+    .intro h1 span { display: block; color: var(--gold); }
+
+    .intro-description {
+      max-width: 39ch;
+      margin-top: 21px;
+      color: var(--muted);
+      font-size: clamp(16px, 2.1vw, 20px);
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 710;
+      cursor: pointer;
+      touch-action: manipulation;
+      overflow-wrap: anywhere;
+    }
+
+    button:disabled { cursor: default; opacity: 1; }
+    button:focus-visible { outline: 3px solid #ffdc92; outline-offset: 4px; }
+    h2:focus { outline: none; }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 21px;
+      min-height: 56px;
+      padding: 13px 25px;
+      border: 1px solid #ffebba;
+      border-radius: 13px;
+      color: #23152d;
+      background: linear-gradient(118deg, #fff2c2, #ffc76f 62%, #f5ac60);
+      box-shadow: 0 9px 26px #ffae4940, inset 0 1px #fff8dc;
+      font-size: 19px;
+      line-height: 1.25;
+      transition: filter .2s, transform .2s;
+    }
+
+    .intro .action { min-width: 194px; min-height: 62px; margin-top: 30px; }
+    .action-arrow { font-size: 1.2em; line-height: 1; }
+
+    .hero-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      aspect-ratio: 1;
+      isolation: isolate;
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 10% -4%;
+      border: 1px solid #d0c3ff40;
+      border-radius: 50%;
+      transform: rotate(-23deg) scaleY(.58);
+      box-shadow: 0 0 24px #a48ef137, inset 0 0 26px #73c5fb20;
+    }
+
+    .orbit-two { inset: 2%; transform: rotate(38deg) scaleY(.65); border-color: #8fe6fb40; }
+
+    .bauble {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 68%;
+      aspect-ratio: 1;
+      border: 1px solid #e4beffaf;
+      border-radius: 50%;
+      margin-top: 11%;
+      background:
+        radial-gradient(ellipse at 24% 18%, #e1e6ffbd, transparent 31%),
+        radial-gradient(ellipse at 72% 75%, #4fbbd9, transparent 48%),
+        radial-gradient(ellipse at 36% 45%, #b675e8, transparent 64%),
+        linear-gradient(140deg, #9f7fe2, #3e286c 66%, #4e8daf);
+      color: #fff1c8;
+      box-shadow: inset 0 -18px 34px #2b165e9e, inset 0 4px 21px #e7d6ffc7, 0 19px 48px #0e0e37a1, 0 0 63px #a681f65c;
+      transform: rotate(-12deg);
+    }
+
+    .bauble::before, .bauble::after { position: absolute; content: ""; left: 50%; transform: translateX(-50%); }
+    .bauble::before {
+      bottom: 100%;
+      width: 23%;
+      height: 10%;
+      border: 1px solid #fce4b5;
+      border-radius: 6px 6px 2px 2px;
+      background: repeating-linear-gradient(90deg, #f8dca1, #f8dca1 4px, #c99e63 7px, #f8dca1 11px);
+    }
+
+    .bauble::after {
+      bottom: 110%;
+      width: 12%;
+      height: 10%;
+      border: 3px solid #ffdaa0;
+      border-bottom-width: 1px;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .bauble span {
+      font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+      font-size: clamp(55px, 10vw, 130px);
+      line-height: 1;
+      text-shadow: 0 0 17px #ffe4adc2, 0 4px 8px #2f1e7c86;
+    }
+
+    .art-star { position: absolute; line-height: 1; color: var(--gold); text-shadow: 0 0 18px #f7cf7997; }
+    .art-star-a { top: 17%; right: 8%; font-size: clamp(26px, 5vw, 53px); }
+    .art-star-b { left: 5%; bottom: 23%; font-size: clamp(21px, 3vw, 37px); color: #b7fbff; }
+    .art-star-c { right: 12%; bottom: 13%; font-size: 21px; }
+
+    .game { overflow: hidden; }
+
+    .game-header {
+      padding: clamp(15px, 2.6vw, 25px) clamp(17px, 4vw, 42px);
+      background: linear-gradient(110deg, #3026558f, #1228538f);
+      border-bottom: 1px solid #8896c040;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 13px;
+      color: var(--muted);
+      font-size: clamp(12px, 2.2vw, 16px);
+      font-weight: 670;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats span:nth-child(2) { text-align: center; color: #f7f7ff; }
+    .stats span:last-child { text-align: right; color: var(--gold); }
+
+    .progress {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #080f2b;
+      box-shadow: 0 0 0 1px #7f8dd24d, inset 0 2px 3px #020415;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(100deg, #ac75ff, #798dfb, #5ee7ef, #ffdc98, #ac75ff);
+      background-size: 260% 100%;
+      box-shadow: 0 0 11px #8cd0ff7d;
+      transition: width .45s ease;
+      animation: progress-glow 9s linear infinite alternate;
+    }
+
+    @keyframes progress-glow { to { background-position: 100% 0%; } }
+
+    .content { padding: clamp(17px, 4vw, 41px); }
+
+    .question-panel {
+      display: grid;
+      place-items: center;
+      min-height: 131px;
+      padding: clamp(18px, 4vw, 31px) clamp(13px, 3vw, 31px);
+      border: 1px solid #ad9cfc5b;
+      border-radius: 16px;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, #4b3b7866, transparent 80%), #171d43;
+      box-shadow: inset 0 1px #d5c7ff23;
+    }
+
+    h2 {
+      font-size: clamp(24px, 3.75vw, 40px);
+      font-weight: 780;
+      line-height: 1.17;
+      letter-spacing: -.034em;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 19px;
+    }
+
+    .option {
+      --shape: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+      --edge: linear-gradient(116deg, #c9a9fc, #6c7fce 55%, #82c9eb);
+      --inside: linear-gradient(115deg, #2b2256, #182952);
+      --key: #ffe0ad;
+      --tile: #262141;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: 39px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      min-height: 77px;
+      padding: 13px 19px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: #f8f6ff;
+      text-align: left;
+      font-size: clamp(17px, 2.65vw, 22px);
+      line-height: 1.27;
+      transition: filter .2s;
+    }
+
+    .option::before, .option::after {
+      position: absolute;
+      content: "";
+      clip-path: var(--shape);
+      pointer-events: none;
+    }
+
+    .option::before { z-index: -2; inset: 0; background: var(--edge); }
+    .option::after { z-index: -1; inset: 1.5px; background: var(--inside); }
+
+    .letter {
+      display: grid;
+      place-items: center;
+      height: 37px;
+      border: 1px solid currentColor;
+      border-radius: 10px;
+      color: var(--key);
+      background: var(--tile);
+      font-size: 16px;
+      font-weight: 780;
+      line-height: 1;
+    }
+
+    .option.correct {
+      --edge: linear-gradient(125deg, #a5ffe9, #62e5ae);
+      --inside: linear-gradient(110deg, #16604e, #10474e);
+      --key: #ceffdc;
+      --tile: #104737;
+      filter: drop-shadow(0 0 10px #4bd7a579);
+    }
+
+    .option.incorrect {
+      --edge: linear-gradient(120deg, #f1a4a7, #be778f);
+      --inside: linear-gradient(110deg, #65364e, #462b49);
+      --key: #ffe4ea;
+      --tile: #55283e;
+    }
+
+    .feedback:not(:empty) {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border: 1px solid #5ccca569;
+      border-left: 4px solid #80f3c6;
+      border-radius: 11px;
+      background: #183536;
+      font-size: clamp(15px, 2.2vw, 17px);
+      line-height: 1.47;
+    }
+
+    .feedback.incorrect { border-color: #bb8ba67b; border-left-color: #f4a8ba; background: #362744; }
+    .feedback strong { color: #bdfae4; }
+    .feedback.incorrect strong { color: #ffdeea; }
+    .feedback p { margin-top: 4px; color: #f1edf9; }
+
+    .summary {
+      position: relative;
+      min-height: 330px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      text-align: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 25%, #4735789e, transparent 58%);
+    }
+
+    .summary.final {
+      min-height: clamp(390px, 48vw, 525px);
+      background: radial-gradient(ellipse at 50% 10%, #73479a8a, transparent 54%),
+                  radial-gradient(ellipse at 100% 85%, #1c5d7675, transparent 50%),
+                  radial-gradient(ellipse at 0% 95%, #683f887a, transparent 49%);
+    }
+
+    .result-icon {
+      display: grid;
+      place-items: center;
+      width: clamp(101px, 11vw, 135px);
+      aspect-ratio: 1;
+      margin-bottom: 17px;
+      font-size: clamp(54px, 6.3vw, 76px);
+      line-height: 1;
+      border: 1px solid #ffe2af9e;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 44% 15%, #fff6cf44, transparent 69%), #4a2d68;
+      box-shadow: 0 0 0 8px #ffe2af0e, 0 0 30px #f8baf354;
+    }
+
+    .result-number {
+      margin-top: 15px;
+      color: var(--gold);
+      font-size: clamp(54px, 10vw, 93px);
+      font-weight: 830;
+      line-height: .99;
+      letter-spacing: -.075em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-label { margin-top: 8px; color: var(--muted); font-size: 15px; }
+    .result-message { max-width: 40ch; margin-top: 16px; font-size: clamp(17px, 2.6vw, 23px); line-height: 1.4; text-wrap: balance; }
+    .summary .action { margin-top: 24px; }
+
+    .celebration { z-index: 2; }
+    .burst { position: absolute; width: 0; height: 0; }
+    .spark {
+      position: absolute;
+      width: var(--size);
+      height: calc(var(--size) * 2.2);
+      border-radius: 45%;
+      background: var(--spark);
+      box-shadow: 0 0 9px var(--spark);
+      opacity: 0;
+      animation: firework var(--duration) var(--delay) cubic-bezier(.15, .55, .28, 1) both;
+    }
+    .spark:nth-child(3n) { height: var(--size); border-radius: 50%; }
+
+    @keyframes firework {
+      0% { opacity: 0; transform: rotate(var(--angle)) translateY(0) scale(.5); }
+      16% { opacity: .92; }
+      61% { opacity: .78; }
+      to { opacity: 0; transform: rotate(var(--angle)) translateY(var(--distance)) scale(.31); }
+    }
+
+    .grand-burst { --mobile-scale: 1; }
+
+    .final-spark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--size);
+      height: calc(var(--size) * 2.4);
+      border-radius: 80% 80% 45% 45%;
+      background: var(--color);
+      box-shadow: 0 0 9px var(--color);
+      transform-origin: center top;
+      opacity: 0;
+      animation: grand-spark var(--duration) var(--delay) cubic-bezier(.19, .58, .34, 1) both;
+    }
+
+    .final-spark:nth-child(3n) { height: var(--size); border-radius: 50%; }
+
+    .firework-ring, .firework-comet {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    .firework-ring {
+      width: clamp(52px, 13vw, 155px);
+      aspect-ratio: 1;
+      border: 2px solid var(--shell-color);
+      box-shadow: 0 0 24px var(--shell-color), inset 0 0 12px var(--shell-color);
+      animation: firework-ring 980ms var(--delay) cubic-bezier(.14, .7, .33, 1) both;
+    }
+
+    .firework-comet {
+      width: 4px;
+      height: 45px;
+      background: linear-gradient(var(--shell-color), transparent);
+      box-shadow: 0 -7px 10px var(--shell-color);
+      animation: firework-comet 380ms var(--launch-delay) cubic-bezier(.26, .55, .38, 1) both;
+    }
+
+    @keyframes grand-spark {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--angle)) scale(.5); }
+      11% { opacity: .95; }
+      39% { opacity: .88; }
+      67% { opacity: .53; }
+      to {
+        opacity: 0;
+        transform: translate3d(calc(var(--dx) * var(--mobile-scale)), calc(var(--dy) * var(--mobile-scale) + 35px), 0)
+                   rotate(var(--angle)) scale(.35);
+      }
+    }
+
+    @keyframes firework-ring {
+      from { opacity: .54; transform: translate(-50%, -50%) scale(.12); }
+      to { opacity: 0; transform: translate(-50%, -50%) scale(1.38); }
+    }
+
+    @keyframes firework-comet {
+      0% { opacity: 0; transform: translate3d(-12px, var(--comet-rise, 23vh), 0) rotate(8deg); }
+      32% { opacity: .82; }
+      to { opacity: 0; transform: translate3d(0, 0, 0) scaleY(.18); }
+    }
+
+    @media (max-width: 670px) {
+      .grand-burst { --mobile-scale: .61; }
+    }
+
+    @media (hover: hover) {
+      .option:not(:disabled):hover { filter: brightness(1.23); }
+      .action:hover { filter: brightness(1.11); transform: translateY(-2px); }
+    }
+
+    @media (max-width: 670px) {
+      .layout { width: calc(100% - 30px); padding-top: 23px; }
+      .intro { min-height: 420px; display: block; padding: 30px 24px; }
+      .intro h1 { font-size: clamp(42px, 8.6vw, 62px); }
+      .intro-description { max-width: 31ch; }
+      .hero-art { position: absolute; z-index: -1; width: clamp(126px, 50%, 275px); right: -9%; bottom: -6%; opacity: .44; }
+      .bauble span { font-size: clamp(44px, 12vw, 91px); }
+      .game .content { padding: 15px; }
+      .question-panel { min-height: 0; padding: 19px 13px; }
+      .options { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 13px; }
+      .option { min-height: 60px; padding: 10px 14px; grid-template-columns: 33px minmax(0, 1fr); gap: 11px; }
+      .letter { height: 32px; border-radius: 8px; }
+      .feedback:not(:empty) { margin-top: 13px; padding: 10px 12px; }
+    }
+
+    @media (max-width: 380px) {
+      .masthead-note { font-size: 12px; }
+      .intro { padding: 26px 19px; }
+      .intro h1 { font-size: 39px; }
+      .intro .action { min-width: 158px; }
+      .game-header { padding-inline: 12px; }
+      .stats { font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .celebration { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="winter" aria-hidden="true">
+    <span class="drift flake-one">❄︎</span>
+    <span class="drift flake-two">❄︎</span>
+    <span class="drift star-one">✦</span>
+    <span class="drift winter-ball"></span>
+  </div>
+  <div id="celebration" class="celebration" aria-hidden="true"></div>
+  <main class="layout">
+    <header class="masthead">
+      <p class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Новогодняя викторина</p>
+      <div class="masthead-tools">
+        <p class="masthead-note">3 раунда · 60 вопросов</p>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Звук" aria-pressed="true">
+          <span aria-hidden="true">♪</span><span id="sound-label" aria-hidden="true">Звук вкл.</span>
+        </button>
+      </div>
+    </header>
+    <section id="intro" class="panel intro" aria-labelledby="intro-title">
+      <div class="intro-copy">
+        <h1 id="intro-title">Готов ли ты встречать <span>Новый год?</span></h1>
+        <p class="intro-description">Проверь, можно ли тебя допускать к празднованию и что ты знаешь про Новый год.</p>
+        <button id="start" class="action" type="button">Начать <span class="action-arrow" aria-hidden="true">→</span></button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit"></span>
+        <span class="orbit orbit-two"></span>
+        <div class="bauble"><span>❄︎</span></div>
+        <span class="art-star art-star-a">✦</span>
+        <span class="art-star art-star-b">✧</span>
+        <span class="art-star art-star-c">✦</span>
+      </div>
+    </section>
+    <div id="game" class="panel game" hidden>
+      <header id="game-header" class="game-header">
+        <div class="stats">
+          <span id="round"></span>
+          <span id="position"></span>
+          <span id="score"></span>
+        </div>
+        <div id="progress" class="progress" role="progressbar" aria-label="Прогресс раунда"
+             aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </header>
+      <section id="play" class="content" aria-labelledby="question">
+        <div id="question-cards">
+          <div class="question-panel">
+            <h2 id="question" tabindex="-1"></h2>
+          </div>
+          <div id="options" class="options" role="group" aria-labelledby="question"></div>
+        </div>
+        <div id="feedback" class="feedback" role="status" aria-atomic="true"></div>
+      </section>
+      <section id="summary" class="content summary" aria-labelledby="result-title" hidden>
+        <div id="result-icon" class="result-icon" aria-hidden="true" hidden></div>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="result" class="result-number"></p>
+        <p class="result-label">Правильные ответы</p>
+        <p id="result-message" class="result-message" hidden></p>
+        <button id="next" class="action" type="button">Следующий раунд <span class="action-arrow" aria-hidden="true">→</span></button>
+        <button id="replay" class="action" type="button" hidden>Пройти ещё раз <span class="action-arrow" aria-hidden="true">↻</span></button>
+      </section>
+    </div>
+    <noscript><p class="content">Для викторины включите JavaScript в браузере.</p></noscript>
+  </main>
+  <script>
+    "use strict";
+
+    const questions = [
+      ["Какой праздник отмечают в ночь с 31 декабря на 1 января?", ["8 Марта", "Новый год", "День знаний", "Масленица"], 1, "В полночь начинается первый день нового календарного года."],
+      ["Какой фрукт прочно ассоциируется с Новым годом в России и традиционно появляется на праздничном столе?", ["Арбуз", "Хурма", "Мандарин", "Банан"], 2, "Мандарины созревают поздней осенью и зимой, поэтому они стали одним из привычных угощений на Новый год."],
+      ["Как зовут внучку Деда Мороза?", ["Снежинка", "Золушка", "Метелица", "Снегурочка"], 3, "Снегурочка сопровождает Деда Мороза на праздниках и помогает ему встречать гостей."],
+      ["Как зовут снеговика из мультфильма «Холодное сердце»?", ["Кристофф", "Ханс", "Олаф", "Свен"], 2, "Олафа оживляет волшебство Эльзы. Больше всего этот снеговик мечтает увидеть лето."],
+      ["Как называется танец вокруг новогодней ёлки?", ["Канкан", "Хоровод", "Ламбада", "Танго"], 1, "В хороводе участники движутся по кругу, часто держась за руки."],
+      ["Сколько лучей обычно у снежинки?", ["Восемь", "Четыре", "Десять", "Шесть"], 3, "Кристаллическая решётка льда даёт растущей снежинке шестикратную симметрию."],
+      ["Кто в русской новогодней традиции приносит детям подарки?", ["Кощей Бессмертный", "Дед Мороз", "Санта Клаус", "Баба-яга"], 1, "На новогодних ёлках подарки детям по традиции вручает Дед Мороз."],
+      ["Какого ингредиента нет в новогоднем салате оливье?", ["Яиц", "Зелёного горошка", "Свёклы", "Картофеля"], 2, "Картофель, яйца и горошек входят в привычный домашний оливье. Свёкла чаще встречается в винегрете."],
+      ["Кто везёт сани Санта-Клауса в рождественских историях?", ["Собаки", "Лошади", "Волки", "Олени"], 3, "Северные олени. В популярных историях Санта разносит подарки на летающих санях, запряжённых оленями."],
+      ["Как зовут кота из мультфильма «Простоквашино»?", ["Леопольд", "Том", "Матроскин", "Базилио"], 2, "Матроскин живёт в деревне вместе с Шариком и Дядей Фёдором и заводит корову Мурку."],
+      ["Что обычно лежит в мешке у Деда Мороза?", ["Подарки", "Волшебные зелья", "Ёлочные игрушки", "Метели и вьюги"], 0, "Мешок помогает Деду Морозу принести сразу много подарков и раздать их детям."],
+      ["За какими цветами мачеха послала падчерицу в сказке «Двенадцать месяцев»?", ["За подснежниками", "За фиалками", "За ромашками", "За ландышами"], 0, "Во дворце пообещали награду за корзину подснежников, и мачеха отправила девочку за ними в зимний лес."],
+      ["Что обычно держит в руке Дед Мороз?", ["Трость", "Посох", "Метлу", "Зонтик"], 1, "Он служит Деду Морозу опорой и в сказках нередко обладает волшебной силой."],
+      ["Что дети традиционно пишут Деду Морозу перед Новым годом?", ["Жалобу на родителей", "Письмо", "Список домашних дел", "Донос"], 1, "В письме Деду Морозу дети часто рассказывают о себе и делятся своими желаниями."],
+      ["Кто в сказке Гофмана сражается с Мышиным королём?", ["Кот в сапогах", "Буратино", "Щелкунчик", "Пиноккио"], 2, "Он командует ожившими игрушками, когда на них нападает мышиное войско."],
+      ["На что обычно встают, чтобы рассказать стишок Деду Морозу?", ["На стул", "На диван", "На стол", "На подоконник"], 0, "Ребёнка иногда ставят на стул, чтобы его было видно и слышно всем гостям."],
+      ["Какие волшебные персонажи помогают Санта-Клаусу готовить подарки?", ["Феи", "Хоббиты", "Гномы", "Эльфы"], 3, "Рождественские эльфы работают в мастерской Санты и помогают делать игрушки."],
+      ["Кто отправился за Каем и спас его в сказке «Снежная королева»?", ["Маленькая разбойница", "Белоснежка", "Элли", "Герда"], 3, "Герда добралась до ледяного дворца, и её слёзы растопили лёд в сердце Кая."],
+      ["В каком городе находится резиденция Деда Мороза?", ["Великий Устюг", "Новгород", "Тверь", "Ярославль"], 0, "В Великом Устюге находится городской Дом Деда Мороза, а загородная вотчина расположена неподалёку."],
+      ["Где в России Новый год наступает раньше всего?", ["На Камчатке", "В Новосибирске", "В Калининграде", "В Москве"], 0, "Камчатка и Чукотка живут по времени UTC+12. Они встречают Новый год одновременно, раньше других регионов России."],
+      ["На какой башне Московского Кремля находятся часы-куранты?", ["На Никольской", "На Водовзводной", "На Спасской", "На Троицкой"], 2, "Часы с боем установлены на Спасской башне, выходящей на Красную площадь."],
+      ["В какой город летит семья Кевина в первом фильме «Один дома»?", ["В Париж", "В Рим", "В Чикаго", "В Лондон"], 0, "Семья Маккалистеров отправляется во Францию на Рождество, а Кевин по ошибке остаётся дома."],
+      ["Что происходит в день зимнего солнцестояния в Северном полушарии?", ["Световой день самый длинный в году", "Световой день самый короткий в году", "Начинается весна", "День и ночь равны"], 1, "Солнце проходит по самой низкой годовой траектории над горизонтом, поэтому светлое время суток минимально."],
+      ["Какая группа исполняет песню со словами «Новый год к нам мчится, скоро всё случится»?", ["«Иванушки International»", "«Hi-Fi»", "«Руки Вверх!»", "«Дискотека Авария»"], 3, "Песня называется «Новогодняя»."],
+      ["Из какой страны пришел обычай наряжать ёлку?", ["Германия", "Испания", "Франция", "Швеция"], 0, "Наряженные ёлки на Рождество известны с XVI века в немецких землях."],
+      ["Как зовут добрую падчерицу в фильме Александра Роу «Морозко»?", ["Алёнушка", "Василиса", "Марфушенька", "Настенька"], 3, "Настеньку мачеха отправляет в зимний лес, где девушка встречает Морозко."],
+      ["Какой из этих годов будет високосным?", ["2028", "2029", "2027", "2030"], 0, "Из этих четырёх годов только 2028 делится на четыре. В феврале 2028 года будет 29 дней."],
+      ["Где жила зима в известной песне?", ["В снежном дворце", "В ледяной избушке", "В доме за печкой", "В домике у реки"], 1, "В песне «Зима» её дом стоит у леса на опушке."],
+      ["В каком городе стоит Терем Снегурочки?", ["Кострома", "Вологда", "Суздаль", "Казань"], 0, "Костромской терем открыт для посетителей. Одна из его достопримечательностей — Ледяная комната."],
+      ["В какой советской комедии Людмила Гурченко исполняет песню «Пять минут»?", ["«Чародеи»", "«Карнавальная ночь»", "«Ирония судьбы, или С лёгким паром!»", "«Новогодние приключения Маши и Вити»"], 1, "Героиня Гурченко Леночка Крылова поёт эту песню на новогоднем концерте."],
+      ["Кто автор сказки «Снежная королева»?", ["Шарль Перро", "Ганс Христиан Андерсен", "Астрид Линдгрен", "Братья Гримм"], 1, "Датский писатель Андерсен построил сказку из семи историй."],
+      ["В какой стране на Новый год принято стучать по дереву, шуметь и запускать фейерверки, чтобы отпугнуть злых духов?", ["Китай", "Бразилия", "Германия", "Швеция"], 0, "По легенде китайский злой дух Нянь боится громких звуков. Треск петард стал частью празднования китайского Нового года."],
+      ["Кто переоделся Снегурочкой в новогоднем выпуске мультфильма «Ну, погоди!»?", ["Заяц", "Лиса", "Медведь", "Волк"], 3, "В восьмом выпуске Волк появляется в костюме Снегурочки, а Заяц — в костюме Деда Мороза."],
+      ["В какой город по ошибке улетел Женя Лукашин в «Иронии судьбы»?", ["В Таллин", "В Свердловск", "В Ленинград", "В Минск"], 2, "Друзья посадили в самолёт Женю вместо Павлика. В Ленинграде Женя называет таксисту свой московский адрес и попадает к Наде."],
+      ["В какой стране в новогоднюю полночь принято съедать двенадцать виноградин?", ["В Португалии", "В Испании", "В Греции", "В Италии"], 1, "С каждым ударом часов съедают по одной виноградине. Этот обычай должен принести удачу в наступающем году."],
+      ["Как называются народные песни, которые поют, обходя дома на Рождество?", ["Попевки", "Былины", "Колядки", "Частушки"], 2, "Колядующие обходят дома, поют и желают хозяевам благополучия. В ответ их угощают."],
+      ["Кто снял фильм «Ирония судьбы, или С лёгким паром!»?", ["Владимир Меньшов", "Георгий Данелия", "Эльдар Рязанов", "Леонид Гайдай"], 2, "Рязанов ещё и эпизодически появился в этом фильме — в роли недовольного пассажира в самолёте."],
+      ["Кто из российских царей велел встречать Новый год 1 января?", ["Иван Грозный", "Николай I", "Александр II", "Пётр I"], 3, "До реформы новый год начинался в сентябре. По указу Петра I после декабря 1699 года наступило 1 января 1700 года."],
+      ["Кто в «Иронии судьбы» произносит фразу «Какая гадость эта ваша заливная рыба»?", ["Мама Жени", "Женя Лукашин", "Павлик", "Ипполит"], 3, "Это реплика Ипполита. Он говорит её у Нади дома во время новогоднего застолья."],
+      ["Кто написал пьесу-сказку «Двенадцать месяцев»?", ["Самуил Маршак", "Корней Чуковский", "Сергей Михалков", "Агния Барто"], 0, "Маршак написал пьесу в четырёх действиях, в которой все двенадцать месяцев становятся персонажами."],
+      ["Кто в финале мультфильма «Зима в Простоквашино» добирается до деревни на лыжах?", ["Мама Дяди Фёдора", "Папа Дяди Фёдора", "Дядя Фёдор", "Почтальон Печкин"], 0, "Мама добирается до Простоквашино после выступления и присоединяется к новогоднему празднику в деревне."],
+      ["Какое животное станет символом 2027 года по восточному календарю?", ["Дракон", "Коза", "Обезьяна", "Лошадь"], 1, "Название китайского иероглифа, обозначающего «Коза», также переводится как «Овца»."],
+      ["Кто написал слова песни «В лесу родилась ёлочка»?", ["Сергей Михалков", "Агния Барто", "Зинаида Александрова", "Раиса Кудашёва"], 3, "Но из оригинального стихотворения взяты не все строфы, в итоге получился тот вариант, который мы сейчас знаем."],
+      ["В каком институте работают герои фильма «Чародеи»?", ["НУИНУ", "НИИЧАВО", "НИИ «Снегопад»", "Академия чародейства"], 0, "НУИНУ расшифровывается как «Научный универсальный институт необыкновенных услуг». Именно там создают волшебную палочку."],
+      ["В какую ночь в России отмечают старый Новый год?", ["С 6 на 7 января", "С 18 на 19 января", "С 13 на 14 января", "С 31 января на 1 февраля"], 2, "1 января по юлианскому календарю приходится на 14 января по современному григорианскому."],
+      ["На сколько часовых зон разделена территория России?", ["9", "12", "10", "11"], 3, "Самая западная — Калининградская область, самая восточная включает Камчатку и Чукотку."],
+      ["Что Ипполит подарил Наде на Новый год в «Иронии судьбы»?", ["Серьги", "Духи", "Сумочку", "Кольцо"], 1, "Ипполит дарит Наде французские духи Climat от Lancôme."],
+      ["Кто родители Снегурочки в пьесе Александра Островского?", ["Мороз и Весна-Красна", "Солнце и Луна", "Дед Мороз и Метелица", "Леший и Зима"], 0, "У Островского Снегурочка — дочь Мороза и Весны-Красны. Именно они решают отпустить её к людям."],
+      ["В какой стране появились первые фейерверки?", ["В Индии", "В Египте", "В Китае", "В Греции"], 2, "Ранние фейерверки делали в Китае из пороха, который помещали в бамбуковые трубки, а позднее — в бумажные оболочки."],
+      ["В какой детской новогодней песенке на ёлке висят розовые пряники?", ["«Маленькой ёлочке холодно зимой»", "«Ёлочка, ёлка, лесной аромат»", "«В лесу родилась ёлочка»", "«Новогодние игрушки»"], 0, "Розовые пряники перечислены среди украшений вместе с цветными шарами и золотыми шишками."],
+      ["Главные атрибуты Деда Мороза?", ["Шапка и шарф", "Борода и валенки", "Эльф и олень", "Мешок и посох"], 3, "Важное отличие: у Санта-Клауса тоже есть мешок с подарками, но посоха в его традиционном образе нет."],
+      ["В каком из этих городов полярная ночь длится со 2 декабря по 11 января?", ["В Петрозаводске", "В Мурманске", "В Вологде", "В Архангельске"], 1, "Мурманск расположен за Полярным кругом. В эти недели солнце в городе не поднимается над горизонтом."],
+      ["Какое слово Кай пытался сложить из льдинок во дворце Снежной королевы?", ["«Снежинка»", "«Любовь»", "«Мороженое»", "«Вечность»"], 3, "Снежная королева обещала Каю свободу, если он выложит это слово. Льдинки сложились после его встречи с Гердой."],
+      ["Как называют праздничные дни от Рождества до Крещения?", ["Святки", "Масленица", "Покров", "Радоница"], 0, "Святочный период начинается с Рождества и завершается Крещением. С ним связаны гадания и обходы домов с песнями."],
+      ["Кто написал повесть «Ночь перед Рождеством»?", ["Иван Тургенев", "Николай Гоголь", "Антон Чехов", "Михаил Лермонтов"], 1, "История о кузнеце Вакуле вошла в сборник Гоголя «Вечера на хуторе близ Диканьки»."],
+      ["Кто из братьев-месяцев подарил падчерице волшебное колечко в сказке «Двенадцать месяцев»?", ["Январь", "Март", "Декабрь", "Апрель"], 3, "Апрель даёт девочке кольцо на память и объясняет, как с его помощью позвать братьев на выручку."],
+      ["Транспорт Деда Мороза?", ["Три белых коня", "Самолет", "Аэросани", "Такси"], 0, "У Деда Мороза в упряжке три белых коня. Их зовут Декабрь, Январь и Февраль."],
+      ["По какому адресу располагалась избушка Бабы-Яги в фильме \"Новогодние приключения Маши и Вити\"?", ["Тупик Нечистой силы,13", "Кощеев тупик,13", "Тупик Нечистой силы,666", "Чертова улица,666"], 0, "Адрес избушки — Тупик Нечистой Силы, строение 13."],
+      ["Кто в комедии «Иван Васильевич меняет профессию» произносит фразу «Дорогой самодержец, мы пропали»?", ["Зинаида, жена Шурика", "Жорж Милославский, вор", "Антон Семенович Шпак, сосед Шурика", "Александр Тимофеев (Шурик)"], 1, "Милославский обращается к переодетому царём Бунше, когда узнаёт, что войско взбунтовалось."],
+      ["Как величали сурового предшественника современного Деда Мороза?", ["Дед Трескун", "Дед Вьюговей", "Дед Колотун", "Дед Иван"], 0, "В славянской традиции это был суровый дух зимы, повелитель лютого, трескучего мороза. Были и другие варианты: Студенец, Морозко, Карачун, Зимник."]
+    ];
+
+    const roundSize = 20;
+    const roundCount = questions.length / roundSize;
+    const letters = "АБВГ";
+    const ui = Object.fromEntries(
+      ["intro", "start", "game", "game-header", "round", "position", "score",
+       "progress", "progress-fill", "play", "question", "options", "feedback", "celebration",
+       "summary", "result-title", "result", "result-icon", "result-message", "next",
+       "question-cards", "replay", "sound-toggle", "sound-label"]
+        .map(id => [id, document.getElementById(id)])
+    );
+
+    const finaleBursts = [
+      {left: 17, top: 17, time: .38, radius: 175, colors: ["#83f5ff", "#9d8aff", "#ffffff"]},
+      {left: 77, top: 26, time: .63, radius: 184, colors: ["#ff82ba", "#ffe29a", "#fff3dd"]},
+      {left: 43, top: 16, time: .96, radius: 151, colors: ["#ffda78", "#fff0b5", "#ffae85"]},
+      {left: 12, top: 55, time: 1.29, radius: 147, colors: ["#8bf7c5", "#86d9fe", "#d4fff0"]},
+      {left: 89, top: 46, time: 1.56, radius: 169, colors: ["#f6a0ff", "#ff74aa", "#ffd9f5"]},
+      {left: 63, top: 33, time: 1.88, radius: 177, colors: ["#b092ff", "#9ff6ff", "#ffffff"]},
+      {left: 30, top: 55, time: 2.16, radius: 159, colors: ["#ffe36f", "#ff957b", "#fff2c8"]},
+      {left: 75, top: 58, time: 2.44, radius: 167, colors: ["#c2ff96", "#72f6d2", "#fcffda"]},
+      {left: 19, top: 25, time: 2.76, radius: 187, colors: ["#88d7ff", "#b590ff", "#f0e2ff"]},
+      {left: 83, top: 27, time: 2.93, radius: 188, colors: ["#ff8bcd", "#ffc28a", "#faf1ff"]},
+      {left: 51, top: 30, time: 3.18, radius: 227, colors: ["#ffd875", "#fff5cc", "#ffe6f4"]}
+    ];
+    const roundMessages = [
+      "Разминка позади! Впереди ещё два раунда и новые новогодние вопросы.",
+      "До финала всего 20 вопросов. Самое время вспомнить всё, что знаешь про Новый год!"
+    ];
+    const sound = createSound();
+    const answerDelay = 6000;
+    const departureDuration = 310;
+    let deck;
+    let round = 0;
+    let questionIndex = 0;
+    let score = 0;
+    let totalScore = 0;
+    let phase = "intro";
+
+    function createSound() {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      const beat = 60 / 108;
+      const chords = [
+        [50, 62, 66, 69], [47, 59, 62, 66], [43, 55, 59, 62], [45, 57, 62, 64],
+        [50, 62, 66, 69], [42, 54, 57, 62], [43, 55, 59, 62], [45, 57, 61, 64]
+      ];
+      const melody = [
+        [78, 0, 81, 0, 76, 78, 0, 73], [74, 0, 78, 0, 83, 81, 0, 78],
+        [79, 0, 83, 0, 81, 78, 0, 74], [76, 0, 81, 0, 78, 76, 0, 0],
+        [78, 0, 81, 0, 86, 85, 0, 81], [78, 0, 81, 0, 76, 0, 73, 0],
+        [74, 0, 79, 0, 83, 81, 0, 79], [76, 0, 73, 0, 76, 81, 0, 0]
+      ];
+      const cues = {
+        right: [[74, 0, .20, .09], [78, .08, .23, .075], [81, .17, .29, .065], [86, .26, .35, .05]],
+        wrong: [[62, 0, .23, .08], [59, .10, .28, .067]],
+        final: [[62, 0, .44, .06], [69, .03, .44, .05], [74, .07, .42, .075],
+                [78, .17, .43, .06], [81, .27, .47, .055], [86, .39, .53, .05],
+                [78, .47, .45, .035], [93, .53, .46, .025]]
+      };
+
+      let context;
+      let master;
+      let music;
+      let enabled = true;
+      let playing = false;
+      let scheduler = null;
+      let step = 0;
+      let nextNote = 0;
+      let finaleBuffer;
+      let finaleSource = null;
+
+      function note(pitch, time, length, volume, destination, type = "sine", attack = .018) {
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+        envelope.gain.setValueAtTime(.0001, time);
+        envelope.gain.exponentialRampToValueAtTime(volume, time + attack);
+        envelope.gain.exponentialRampToValueAtTime(.0001, time + length);
+        oscillator.connect(envelope);
+        envelope.connect(destination);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          envelope.disconnect();
+        };
+        oscillator.start(time);
+        oscillator.stop(time + length + .01);
+      }
+
+      function schedule() {
+        const now = context.currentTime;
+        if (nextNote < now) nextNote = now + .025;
+        while (nextNote < now + .24) {
+          const bar = Math.floor(step / 8) % chords.length;
+          const slot = step % 8;
+          const [bass, ...harmony] = chords[bar];
+          const lead = melody[bar][slot];
+          if (lead) note(lead, nextNote, .29, .09, music, "triangle", .016);
+          if (slot === 0 || slot === 4) {
+            note(bass, nextNote, .48, .12, music, "sine", .025);
+          }
+          if (slot === 2 || slot === 6) {
+            harmony.forEach((pitch, index) => {
+              note(pitch, nextNote + index * .026, .32, .036, music, "triangle", .027);
+            });
+          }
+          step++;
+          nextNote += beat / 2;
+        }
+      }
+
+      function createFinaleAudio() {
+        const rate = context.sampleRate;
+        const end = finaleBursts[finaleBursts.length - 1].time + 1.15;
+        const buffer = context.createBuffer(1, Math.ceil(end * rate), rate);
+        const samples = buffer.getChannelData(0);
+
+        finaleBursts.forEach(({time, radius}, index) => {
+          const start = Math.round(time * rate);
+          const level = radius / 200;
+          let low = 0;
+          let previous = 0;
+
+          for (let frame = 0; frame < Math.round(.55 * rate); frame++) {
+            const t = frame / rate;
+            const white = Math.random() * 2 - 1;
+            low = .89 * low + .11 * white;
+            const attack = Math.min(1, t / .004);
+            const crack = (white - .58 * previous) * .27 * Math.exp(-44 * t);
+            const pitch = (index % 2 ? 79 : 92) * t - 29 * t * t;
+            const boom = (Math.sin(2 * Math.PI * pitch) * .21 + low * .34) * Math.exp(-9 * t);
+            samples[start + frame] += attack * level * (crack + boom);
+            previous = white;
+          }
+
+          const pops = index >= finaleBursts.length - 3 ? 9 : 5;
+          for (let pop = 0; pop < pops; pop++) {
+            const offset = .07 + pop * .059 + Math.random() * .053;
+            const popStart = start + Math.round(offset * rate);
+            let last = 0;
+            const volume = (.09 + Math.random() * .065) * (1 - pop * .052);
+            for (let frame = 0; frame < Math.round(.073 * rate); frame++) {
+              const t = frame / rate;
+              const white = Math.random() * 2 - 1;
+              const attack = Math.min(1, t / .0018);
+              samples[popStart + frame] += (white - .48 * last) * attack * volume * Math.exp(-75 * t);
+              last = white;
+            }
+          }
+        });
+
+        let peak = 0;
+        for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+        if (peak > .50) {
+          const trim = .50 / peak;
+          for (let i = 0; i < samples.length; i++) samples[i] *= trim;
+        }
+        return buffer;
+      }
+
+      function stopFinaleAudio() {
+        if (!finaleSource) return;
+        finaleSource.stop();
+        finaleSource = null;
+      }
+
+      function playFinaleAudio(time) {
+        if (!finaleBuffer) finaleBuffer = createFinaleAudio();
+        stopFinaleAudio();
+        const source = context.createBufferSource();
+        finaleSource = source;
+        source.buffer = finaleBuffer;
+        source.connect(master);
+        source.onended = () => {
+          source.disconnect();
+          if (finaleSource === source) finaleSource = null;
+        };
+        source.start(time);
+      }
+
+      function sync() {
+        if (!context) return;
+        const now = context.currentTime;
+        const musicOn = enabled && playing && context.state === "running";
+        master.gain.setTargetAtTime(enabled ? .72 : 0, now, .018);
+        music.gain.setTargetAtTime(musicOn ? .20 : 0, now, .045);
+
+        if (musicOn && scheduler === null) {
+          nextNote = now + .04;
+          schedule();
+          scheduler = window.setInterval(schedule, 90);
+        }
+        if (!musicOn && scheduler !== null) {
+          window.clearInterval(scheduler);
+          scheduler = null;
+        }
+      }
+
+      function open(onReady) {
+        if (!enabled || !Audio) return;
+        try {
+          if (!context) {
+            context = new Audio();
+            master = context.createGain();
+            music = context.createGain();
+            master.gain.value = .72;
+            music.gain.value = 0;
+            music.connect(master);
+            master.connect(context.destination);
+            context.addEventListener("statechange", sync);
+          }
+          function ready() {
+            sync();
+            if (enabled && context.state === "running" && onReady) onReady();
+          }
+          if (context.state === "running") {
+            ready();
+          } else {
+            context.resume().then(ready).catch(() => {});
+            sync();
+          }
+        } catch {
+          // Audio may be unavailable in the current browser or tab.
+        }
+      }
+
+      return {
+        available: Boolean(Audio),
+        get enabled() { return enabled; },
+        toggle() {
+          enabled = !enabled;
+          if (!enabled) stopFinaleAudio();
+          sync();
+          if (enabled && (playing || context)) open();
+        },
+        startMusic() {
+          stopFinaleAudio();
+          playing = true;
+          step = 0;
+          open();
+        },
+        stopMusic() {
+          playing = false;
+          sync();
+        },
+        play(kind) {
+          const requestedAt = Date.now();
+          open(() => {
+            if (Date.now() - requestedAt > 700) return;
+            const time = context.currentTime + .025;
+            for (const [pitch, delay, length, volume] of cues[kind]) {
+              note(pitch, time + delay, length, volume, master, kind === "wrong" ? "sine" : "triangle");
+            }
+            if (kind === "final") playFinaleAudio(time);
+          });
+        }
+      };
+    }
+
+    function reducedMotion() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function animateCards(frames, timing) {
+      const cards = ui["question-cards"];
+      if (reducedMotion() || typeof cards.animate !== "function") return null;
+      return cards.animate(frames, timing);
+    }
+
+    function shuffle(items) {
+      const copy = items.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateHeader() {
+      ui.round.textContent = `Раунд ${round + 1} из ${roundCount}`;
+      ui.position.textContent = `Вопрос ${questionIndex + 1} из ${roundSize}`;
+      ui.score.textContent = `Верно: ${score}`;
+
+      const answered = questionIndex + (phase === "feedback" ? 1 : 0);
+      ui.progress.setAttribute("aria-valuenow", answered);
+      ui["progress-fill"].style.width = `${100 * answered / roundSize}%`;
+    }
+
+    function focusAtTop(heading) {
+      window.scrollTo(0, 0);
+      heading.focus({ preventScroll: true });
+    }
+
+    function showQuestion() {
+      const [text, choices, correct, explanation] = deck[round * roundSize + questionIndex];
+      phase = "question";
+      ui.summary.hidden = true;
+      ui.play.hidden = false;
+      ui.feedback.replaceChildren();
+      ui.celebration.replaceChildren();
+      ui.feedback.classList.remove("incorrect");
+      ui.question.textContent = text;
+      ui.options.replaceChildren();
+      updateHeader();
+
+      choices.forEach((choice, index) => {
+        const option = document.createElement("button");
+        const letter = document.createElement("span");
+        const label = document.createElement("span");
+        option.type = "button";
+        option.className = "option";
+        letter.className = "letter";
+        letter.textContent = letters[index];
+        letter.setAttribute("aria-hidden", "true");
+        label.textContent = choice;
+        option.append(letter, label);
+        option.addEventListener("click", () => revealAnswer(index, correct, choices[correct], explanation));
+        ui.options.append(option);
+      });
+
+      animateCards(
+        [{ opacity: 0, transform: "translate3d(-22px, -10px, 0)" },
+         { opacity: 1, transform: "translate3d(0, 0, 0)" }],
+        { duration: 460, easing: "cubic-bezier(.16,.83,.31,1)" }
+      );
+      focusAtTop(ui.question);
+    }
+
+    function revealAnswer(selected, correct, correctText, explanation) {
+      if (phase !== "question") return;
+      phase = "feedback";
+
+      const isCorrect = selected === correct;
+      const buttons = ui.options.children;
+      for (const button of buttons) button.disabled = true;
+      buttons[correct].classList.add("correct");
+      if (isCorrect) {
+        score++;
+        totalScore++;
+        showFireworks();
+      } else {
+        buttons[selected].classList.add("incorrect");
+      }
+      sound.play(isCorrect ? "right" : "wrong");
+      updateHeader();
+
+      const title = document.createElement("strong");
+      const detail = document.createElement("p");
+      title.textContent = isCorrect ? "Верно!" : `Правильный ответ — ${correctText}`;
+      detail.textContent = explanation;
+      ui.feedback.classList.toggle("incorrect", !isCorrect);
+      ui.feedback.replaceChildren(title, detail);
+      ui.feedback.scrollIntoView({ block: "nearest" });
+
+      const endsRound = questionIndex === roundSize - 1;
+      const departure = endsRound ? null : animateCards(
+        [{ opacity: 1, transform: "translate3d(0, 0, 0)" },
+         { opacity: 0, transform: "translate3d(-25px, -8px, 0)" }],
+        { duration: departureDuration, delay: answerDelay - departureDuration, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" }
+      );
+
+      window.setTimeout(() => {
+        if (departure) departure.cancel();
+        if (endsRound) {
+          showResult();
+        } else {
+          questionIndex++;
+          showQuestion();
+        }
+      }, answerDelay);
+    }
+
+    function showResult() {
+      const lastRound = round === roundCount - 1;
+      phase = lastRound ? "final" : "result";
+      ui["result-title"].textContent = lastRound ? "Викторина завершена" : `Раунд ${round + 1} завершён`;
+      ui.result.textContent = lastRound ? `${totalScore} из ${questions.length}` : `${score} из ${roundSize}`;
+      ui.next.hidden = lastRound;
+      ui.replay.hidden = !lastRound;
+      ui.celebration.replaceChildren();
+      if (lastRound) {
+        showFinalMessage();
+        sound.stopMusic();
+        sound.play("final");
+        showFinalFireworks();
+      } else {
+        ui["result-message"].textContent = roundMessages[round];
+        ui["result-message"].hidden = false;
+      }
+      ui.play.hidden = true;
+      ui.summary.hidden = false;
+      focusAtTop(ui["result-title"]);
+    }
+
+    function showFireworks() {
+      if (reducedMotion()) return;
+      const palette = ["#ffd883", "#b799ff", "#92f5ff", "#ff8aba", "#8ff1b9", "#fff4d8"];
+      const positions = [[15, 20], [86, 26], [77, 12]];
+      const rayCount = 18;
+      const bursts = positions.map(([left, top], index) => {
+        const burst = document.createElement("span");
+        burst.className = "burst";
+        burst.style.left = `${left}%`;
+        burst.style.top = `${top}%`;
+        for (let ray = 0; ray < rayCount; ray++) {
+          const particle = document.createElement("span");
+          const distance = 31 + (ray % 5) * 10 + index * 3;
+          particle.className = "spark";
+          particle.style.setProperty("--angle", `${ray * 360 / rayCount + index * 12}deg`);
+          particle.style.setProperty("--distance", `-${distance}px`);
+          particle.style.setProperty("--size", `${2 + (ray + index) % 4}px`);
+          particle.style.setProperty("--spark", palette[(ray + index) % palette.length]);
+          particle.style.setProperty("--delay", `${index * 120}ms`);
+          particle.style.setProperty("--duration", `${780 + ray % 5 * 55}ms`);
+          burst.append(particle);
+        }
+        return burst;
+      });
+      ui.celebration.replaceChildren(...bursts);
+    }
+
+    function showFinalFireworks() {
+      if (reducedMotion()) return;
+      const bursts = finaleBursts.map(({left, top, time, radius, colors}, index) => {
+        const burst = document.createElement("span");
+        const ring = document.createElement("span");
+        const comet = document.createElement("span");
+        burst.className = "burst grand-burst";
+        burst.style.left = `${left}%`;
+        burst.style.top = `${top}%`;
+        burst.style.setProperty("--delay", `${time}s`);
+        burst.style.setProperty("--launch-delay", `${Math.max(0, time - .38)}s`);
+        burst.style.setProperty("--shell-color", colors[0]);
+        if (index === 0) burst.style.setProperty("--comet-rise", "9vh");
+        ring.className = "firework-ring";
+        comet.className = "firework-comet";
+        burst.append(comet, ring);
+
+        const rays = index >= finaleBursts.length - 3 ? 44 : 34;
+        for (let ray = 0; ray < rays; ray++) {
+          const spark = document.createElement("span");
+          const angle = ray * 360 / rays + index * 13;
+          const radians = angle * Math.PI / 180;
+          const distance = radius * (.53 + .11 * (ray % 5));
+          spark.className = "final-spark";
+          spark.style.setProperty("--angle", `${angle + 90}deg`);
+          spark.style.setProperty("--dx", `${(Math.cos(radians) * distance).toFixed(1)}px`);
+          spark.style.setProperty("--dy", `${(Math.sin(radians) * distance).toFixed(1)}px`);
+          spark.style.setProperty("--size", `${2 + ray % 4}px`);
+          spark.style.setProperty("--color", colors[ray % 3]);
+          spark.style.setProperty("--duration", `${1.60 + .17 * (ray % 5)}s`);
+          burst.append(spark);
+        }
+        return burst;
+      });
+      ui.celebration.replaceChildren(...bursts);
+    }
+
+    function showFinalMessage() {
+      const outcomes = [
+        [55, "🏆", "Ура! Ты суперзвезда Нового года! Можно встречать праздник с фанфарами!"],
+        [50, "🌟", "Праздник уже близко! Тебе нужно ещё немного подготовиться."],
+        [45, "👍", "До праздника рукой подать! Нужно как следует подготовиться к встрече Нового года."],
+        [0, "😐", "Пожалуй, в этом году с празднованием стоит пока повременить. А начать подготовку можно с мандаринов!"]
+      ];
+      const [, icon, message] = outcomes.find(([minimum]) => totalScore >= minimum);
+      ui["game-header"].hidden = true;
+      ui.summary.classList.add("final");
+      ui["result-icon"].textContent = icon;
+      ui["result-icon"].hidden = false;
+      ui["result-message"].textContent = message;
+      ui["result-message"].hidden = false;
+    }
+
+    function startRound() {
+      questionIndex = 0;
+      score = 0;
+      showQuestion();
+    }
+
+    ui.next.addEventListener("click", () => {
+      if (phase !== "result" || round === roundCount - 1) return;
+      round++;
+      startRound();
+    });
+
+    function startGame() {
+      deck = shuffle(questions);
+      round = 0;
+      totalScore = 0;
+      ui.intro.hidden = true;
+      ui.game.hidden = false;
+      ui["game-header"].hidden = false;
+      ui.summary.classList.remove("final");
+      ui["result-icon"].hidden = true;
+      ui["result-message"].hidden = true;
+      ui.replay.hidden = true;
+      sound.startMusic();
+      startRound();
+    }
+
+    ui["sound-toggle"].hidden = !sound.available;
+    ui["sound-toggle"].addEventListener("click", () => {
+      sound.toggle();
+      ui["sound-toggle"].setAttribute("aria-pressed", sound.enabled);
+      ui["sound-label"].textContent = sound.enabled ? "Звук вкл." : "Звук выкл.";
+    });
+
+    ui.start.addEventListener("click", () => {
+      if (phase === "intro") startGame();
+    });
+    ui.replay.addEventListener("click", () => {
+      if (phase === "final") startGame();
+    });
+  </script>
+</body>
+</html>
