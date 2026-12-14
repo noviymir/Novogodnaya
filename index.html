@@ -690,22 +690,22 @@
       .game #play { padding: 10px 11px 11px; }
       #play .question-panel { min-height: 0; padding: 11px 10px; }
       #play h2 { font-size: clamp(1.125rem, 5vw, 1.375rem); line-height: 1.19; }
-      #play .options { gap: 7px; margin-top: 9px; }
+      #play .options { gap: 8px; margin-top: 10px; }
       #play .option {
-        grid-template-columns: 28px minmax(0, 1fr);
-        gap: 8px;
-        min-height: 48px;
-        padding: 7px 11px;
-        font-size: clamp(.9375rem, 4vw, 1.0625rem);
-        line-height: 1.23;
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 10px;
+        min-height: 54px;
+        padding: 8px 12px;
+        font-size: clamp(1.0625rem, 4.65vw, 1.1875rem);
+        line-height: 1.24;
       }
 
-      #play .letter { height: 28px; border-radius: 8px; font-size: .875rem; }
+      #play .letter { height: 30px; border-radius: 8px; font-size: .9375rem; }
 
       #play .feedback:not(:empty) {
         margin-top: 8px;
         padding: 8px 10px;
-        font-size: .875rem;
+        font-size: .9375rem;
         line-height: 1.35;
       }
 
@@ -718,13 +718,15 @@
       }
 
       #play.fit-answers .option {
-        grid-template-columns: 22px minmax(0, 1fr);
+        grid-template-columns: 23px minmax(0, 1fr);
         gap: 6px;
         padding: 8px 9px;
-        font-size: .875rem;
+        font-size: 1rem;
       }
 
-      #play.fit-answers .letter { height: 24px; font-size: .75rem; }
+      #play.fit-answers .letter { height: 25px; font-size: .8125rem; }
+
+      #play.fit-feedback .option:not(.correct):not(.incorrect) { display: none; }
     }
 
     @media (min-width: 510px) and (max-width: 950px) and (max-height: 530px) and (orientation: landscape) {
@@ -741,7 +743,7 @@
       }
 
       #play h2 { font-size: 1.125rem; }
-      #play .option { font-size: .875rem; }
+      #play .option { font-size: 1rem; }
     }
 
     @media (max-width: 670px) {
@@ -793,7 +795,7 @@
       #play h2 { font-size: 1.0625rem; }
       #play.fit-answers .option { grid-template-columns: minmax(0, 1fr); }
       #play.fit-answers .letter { display: none; }
-      #play .feedback:not(:empty) { font-size: .8125rem; }
+      #play .feedback:not(:empty) { font-size: .875rem; }
     }
 
     @media (max-width: 380px) and (max-height: 550px) {
@@ -801,8 +803,8 @@
       .question-active .masthead { top: 15px; }
       #play .question-panel { padding: 8px; }
       #play h2 { font-size: 1rem; }
-      #play .option { min-height: 44px; }
-      #play .feedback:not(:empty) { font-size: .8125rem; }
+      #play .option { min-height: 49px; }
+      #play .feedback:not(:empty) { font-size: .875rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -973,6 +975,7 @@
     ];
     const narrowGame = window.matchMedia("(max-width: 670px)");
     const compactGame = window.matchMedia("(max-width: 670px), (max-width: 950px) and (max-height: 530px)");
+    const touchAudio = window.matchMedia("(pointer: coarse)");
     const sound = createSound();
     const answerDelay = 6000;
     const departureDuration = 310;
@@ -999,6 +1002,7 @@
       const cues = {
         right: [[74, 0, .20, .09], [78, .08, .23, .075], [81, .17, .29, .065], [86, .26, .35, .05]],
         wrong: [[62, 0, .23, .08], [59, .10, .28, .067]],
+        wrongMobile: [[76, 0, .23, .13], [71, .11, .26, .10]],
         final: [[62, 0, .44, .06], [69, .03, .44, .05], [74, .07, .42, .075],
                 [78, .17, .43, .06], [81, .27, .47, .055], [86, .39, .53, .05],
                 [78, .47, .45, .035], [93, .53, .46, .025]]
@@ -1194,8 +1198,11 @@
           open(() => {
             if (Date.now() - requestedAt > 700) return;
             const time = context.currentTime + .025;
-            for (const [pitch, delay, length, volume] of cues[kind]) {
-              note(pitch, time + delay, length, volume, master, kind === "wrong" ? "sine" : "triangle");
+            const mobileError = kind === "wrong" && (compactGame.matches || touchAudio.matches);
+            const notes = cues[mobileError ? "wrongMobile" : kind];
+            const waveform = kind === "wrong" && !mobileError ? "sine" : "triangle";
+            for (const [pitch, delay, length, volume] of notes) {
+              note(pitch, time + delay, length, volume, master, waveform);
             }
             if (kind === "final") playFinaleAudio(time);
           });
@@ -1237,12 +1244,20 @@
       heading.focus({ preventScroll: true });
     }
 
-    function fitAnswers(feedbackRoom = 0) {
-      if (!narrowGame.matches || ui.game.hidden || ui.play.hidden) return;
+    function fitAnswers() {
+      if (ui.game.hidden || ui.play.hidden) return;
+      ui.play.classList.remove("fit-answers", "fit-feedback");
+      if (!narrowGame.matches) return;
       const visibleHeight = window.visualViewport?.height || window.innerHeight;
-      const questionBottom = ui.play.getBoundingClientRect().bottom + window.scrollY;
-      if (questionBottom + feedbackRoom + 8 > visibleHeight) {
+      const currentBottom = () => ui.play.getBoundingClientRect().bottom + window.scrollY;
+      const stackedBottom = currentBottom();
+      if (stackedBottom + 8 <= visibleHeight) return;
+
+      if (phase === "feedback") {
+        ui.play.classList.add("fit-feedback");
+      } else {
         ui.play.classList.add("fit-answers");
+        if (currentBottom() >= stackedBottom) ui.play.classList.remove("fit-answers");
       }
     }
 
@@ -1252,7 +1267,7 @@
       document.body.classList.add("question-active");
       ui.summary.hidden = true;
       ui.play.hidden = false;
-      ui.play.classList.remove("fit-answers");
+      ui.play.classList.remove("fit-answers", "fit-feedback");
       ui.feedback.replaceChildren();
       ui.celebration.replaceChildren();
       ui.feedback.classList.remove("incorrect");
@@ -1275,7 +1290,7 @@
         ui.options.append(option);
       });
 
-      fitAnswers(120);
+      fitAnswers();
       animateCards(
         [{ opacity: 0, transform: "translate3d(-22px, -10px, 0)" },
          { opacity: 1, transform: "translate3d(0, 0, 0)" }],
@@ -1468,7 +1483,7 @@
     });
 
     window.visualViewport?.addEventListener("resize", () => {
-      if (phase === "question" || phase === "feedback") fitAnswers(phase === "question" ? 120 : 0);
+      if (phase === "question" || phase === "feedback") fitAnswers();
     });
 
     ui.start.addEventListener("click", () => {
