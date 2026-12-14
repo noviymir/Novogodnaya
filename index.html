@@ -1025,14 +1025,21 @@
       let finaleBuffer;
       let finaleSource = null;
 
-      function note(pitch, time, length, volume, destination, type = "sine", attack = .018) {
+      function note(pitch, time, length, volume, destination, type = "sine", attack = .018, release = 0) {
         const oscillator = context.createOscillator();
         const envelope = context.createGain();
         oscillator.type = type;
         oscillator.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
         envelope.gain.setValueAtTime(.0001, time);
-        envelope.gain.exponentialRampToValueAtTime(volume, time + attack);
-        envelope.gain.exponentialRampToValueAtTime(.0001, time + length);
+        if (release > 0) {
+          envelope.gain.linearRampToValueAtTime(volume, time + attack);
+          envelope.gain.linearRampToValueAtTime(volume * .59, time + length * .4);
+          envelope.gain.linearRampToValueAtTime(volume * .34, time + length);
+          envelope.gain.linearRampToValueAtTime(0, time + length + release);
+        } else {
+          envelope.gain.exponentialRampToValueAtTime(volume, time + attack);
+          envelope.gain.exponentialRampToValueAtTime(.0001, time + length);
+        }
         oscillator.connect(envelope);
         envelope.connect(destination);
         oscillator.onended = () => {
@@ -1040,7 +1047,7 @@
           envelope.disconnect();
         };
         oscillator.start(time);
-        oscillator.stop(time + length + .01);
+        oscillator.stop(time + length + release + .01);
       }
 
       function isMobileAudio() {
@@ -1051,24 +1058,27 @@
         const mobile = isMobileAudio();
         const now = context.currentTime;
         if (nextNote < now) nextNote = now + .025;
-        while (nextNote < now + .24) {
+        while (nextNote < now + .32) {
           const bar = Math.floor(step / eighthsPerBar) % chords.length;
           const slot = step % eighthsPerBar;
           const [bass, ...harmony] = chords[bar];
           const lead = melody[bar][slot];
           if (lead) {
             const [pitch, length] = lead;
-            note(pitch - down, nextNote, length * beat, .067, music, mobile ? "triangle" : "sine", .052);
+            const nextSlot = melody[bar].findIndex((note, index) => index > slot && note);
+            const nextBeat = ((nextSlot < 0 ? eighthsPerBar : nextSlot) - slot) * beat / 2;
+            const hold = Math.max(length * beat, nextBeat - .025);
+            note(pitch - down, nextNote, hold, .029, music, mobile ? "triangle" : "sine", .083, .19);
           }
           if (slot === 0) {
-            note(bass - down, nextNote, 1.08 * beat, .080, music, "sine", .065);
-            note(bass + 12 - down, nextNote + .025, .81 * beat, mobile ? .043 : .026, music, "sine", .075);
+            note(bass - down, nextNote, 2.68 * beat, .024, music, "sine", .13, .29);
+            note(bass + 12 - down, nextNote + .025, 2.10 * beat, mobile ? .014 : .009, music, "sine", .115, .24);
           }
           if (slot === 2 || slot === 4) {
             const voicing = bar === 6 && slot === 4 ? [54, 57, 60] : harmony;
-            const volume = slot === 2 ? .027 : .021;
+            const volume = slot === 2 ? .011 : .0085;
             voicing.forEach((pitch, index) => {
-              note(pitch - down, nextNote + index * .019, .62 * beat, volume, music, "sine", .062);
+              note(pitch - down, nextNote + index * .016, .9 * beat, volume, music, "sine", .115, .19);
             });
           }
           step++;
