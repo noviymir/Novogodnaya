@@ -988,16 +988,22 @@
 
     function createSound() {
       const Audio = window.AudioContext || window.webkitAudioContext;
-      const beat = 60 / 108;
+      const beat = 60 / 82;
+      const eighthsPerBar = 6;
+      const down = 3;
       const chords = [
-        [50, 62, 66, 69], [47, 59, 62, 66], [43, 55, 59, 62], [45, 57, 62, 64],
-        [50, 62, 66, 69], [42, 54, 57, 62], [43, 55, 59, 62], [45, 57, 61, 64]
+        [43, 55, 59, 62], [40, 55, 59, 64], [45, 55, 60, 64], [38, 54, 60, 62],
+        [47, 55, 59, 62], [48, 55, 60, 64], [45, 55, 60, 64], [43, 55, 59, 64]
       ];
       const melody = [
-        [78, 0, 81, 0, 76, 78, 0, 73], [74, 0, 78, 0, 83, 81, 0, 78],
-        [79, 0, 83, 0, 81, 78, 0, 74], [76, 0, 81, 0, 78, 76, 0, 0],
-        [78, 0, 81, 0, 86, 85, 0, 81], [78, 0, 81, 0, 76, 0, 73, 0],
-        [74, 0, 79, 0, 83, 81, 0, 79], [76, 0, 73, 0, 76, 81, 0, 0]
+        [[62, .80], null, [67, .78], null, [69, .74], null],
+        [[71, 1.38], null, null, [69, .40], [67, .80], null],
+        [[64, .77], null, [67, .75], null, [69, .81], null],
+        [[66, 1.33], null, null, [64, .39], [62, .74], null],
+        [[67, .76], null, [71, .75], null, [74, .82], null],
+        [[72, .89], null, [71, .78], null, [67, .76], null],
+        [[64, .72], null, [69, .72], null, [66, .77], null],
+        [[67, 1.86], null, null, null, [62, .69], null]
       ];
       const cues = {
         right: [[74, 0, .20, .09], [78, .08, .23, .075], [81, .17, .29, .065], [86, .26, .35, .05]],
@@ -1041,17 +1047,23 @@
         const now = context.currentTime;
         if (nextNote < now) nextNote = now + .025;
         while (nextNote < now + .24) {
-          const bar = Math.floor(step / 8) % chords.length;
-          const slot = step % 8;
+          const bar = Math.floor(step / eighthsPerBar) % chords.length;
+          const slot = step % eighthsPerBar;
           const [bass, ...harmony] = chords[bar];
           const lead = melody[bar][slot];
-          if (lead) note(lead, nextNote, .29, .09, music, "triangle", .016);
-          if (slot === 0 || slot === 4) {
-            note(bass, nextNote, .48, .12, music, "sine", .025);
+          if (lead) {
+            const [pitch, length] = lead;
+            note(pitch - down, nextNote, length * beat, .067, music, "sine", .052);
           }
-          if (slot === 2 || slot === 6) {
-            harmony.forEach((pitch, index) => {
-              note(pitch, nextNote + index * .026, .32, .036, music, "triangle", .027);
+          if (slot === 0) {
+            note(bass - down, nextNote, 1.08 * beat, .080, music, "sine", .065);
+            note(bass + 12 - down, nextNote + .025, .81 * beat, .026, music, "sine", .075);
+          }
+          if (slot === 2 || slot === 4) {
+            const voicing = bar === 6 && slot === 4 ? [54, 57, 60] : harmony;
+            const volume = slot === 2 ? .027 : .021;
+            voicing.forEach((pitch, index) => {
+              note(pitch - down, nextNote + index * .019, .62 * beat, volume, music, "sine", .062);
             });
           }
           step++;
@@ -1133,7 +1145,7 @@
         const now = context.currentTime;
         const musicOn = enabled && playing && context.state === "running";
         master.gain.setTargetAtTime(enabled ? .72 : 0, now, .018);
-        music.gain.setTargetAtTime(musicOn ? .20 : 0, now, .045);
+        music.gain.setTargetAtTime(musicOn ? .055 : 0, now, .085);
 
         if (musicOn && scheduler === null) {
           nextNote = now + .04;
