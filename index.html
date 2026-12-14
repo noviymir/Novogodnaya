@@ -652,6 +652,159 @@
       .stats { font-size: 11px; }
     }
 
+    @media (max-width: 670px), (max-width: 950px) and (max-height: 530px) {
+      .game-started .layout {
+        width: min(1056px, calc(100% - 20px));
+        padding: 9px 0 10px;
+      }
+
+      .game-started .masthead {
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 7px;
+        margin-bottom: 8px;
+      }
+
+      .game-started .brand {
+        min-width: 0;
+        gap: 6px;
+        font-size: .6875rem;
+        letter-spacing: .045em;
+      }
+
+      .game-started .brand-mark {
+        width: 25px;
+        height: 25px;
+        flex-shrink: 0;
+        font-size: 15px;
+      }
+
+      .game-started .masthead-tools { width: auto; flex: none; }
+      .game-started .masthead-note { display: none; }
+      .game-started .sound-toggle { padding: 6px 9px; font-size: .75rem; }
+
+      .game-started .game-header { padding: 8px 11px 9px; }
+      .game-started .stats { margin-bottom: 6px; font-size: .75rem; }
+      .game-started .progress { height: 6px; }
+
+      .game #play { padding: 10px 11px 11px; }
+      #play .question-panel { min-height: 0; padding: 11px 10px; }
+      #play h2 { font-size: clamp(1.125rem, 5vw, 1.375rem); line-height: 1.19; }
+      #play .options { gap: 7px; margin-top: 9px; }
+      #play .option {
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 8px;
+        min-height: 48px;
+        padding: 7px 11px;
+        font-size: clamp(.9375rem, 4vw, 1.0625rem);
+        line-height: 1.23;
+      }
+
+      #play .letter { height: 28px; border-radius: 8px; font-size: .875rem; }
+
+      #play .feedback:not(:empty) {
+        margin-top: 8px;
+        padding: 8px 10px;
+        font-size: .875rem;
+        line-height: 1.35;
+      }
+
+      #play .feedback p { margin-top: 3px; }
+    }
+
+    @media (max-width: 670px) {
+      #play.fit-answers .options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #play.fit-answers .option {
+        grid-template-columns: 22px minmax(0, 1fr);
+        gap: 6px;
+        padding: 8px 9px;
+        font-size: .875rem;
+      }
+
+      #play.fit-answers .letter { height: 24px; font-size: .75rem; }
+    }
+
+    @media (min-width: 510px) and (max-width: 950px) and (max-height: 530px) and (orientation: landscape) {
+      #question-cards {
+        display: grid;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+        align-items: stretch;
+        gap: 9px;
+      }
+
+      #play .options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 0;
+      }
+
+      #play h2 { font-size: 1.125rem; }
+      #play .option { font-size: .875rem; }
+    }
+
+    @media (max-width: 670px) {
+      .question-active .masthead {
+        position: absolute;
+        z-index: 1;
+        top: 18px;
+        right: 12px;
+        margin: 0;
+      }
+
+      .question-active .brand { display: none; }
+      .question-active .masthead-tools { display: block; }
+
+      .question-active .sound-toggle {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        padding: 0;
+        border-radius: 10px;
+      }
+
+      .question-active #sound-label { display: none; }
+
+      .question-active .sound-toggle[aria-pressed="false"]::after {
+        position: absolute;
+        width: 17px;
+        height: 1px;
+        background: currentColor;
+        transform: rotate(-45deg);
+        content: "";
+      }
+
+      .question-active .stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 44px;
+        margin: 0 52px 4px 0;
+        white-space: nowrap;
+      }
+    }
+
+    @media (max-width: 355px) {
+      .question-active .layout { width: calc(100% - 12px); }
+      .question-active .stats { font-size: .6875rem; }
+      #play .question-panel { padding: 9px 8px; }
+      #play h2 { font-size: 1.0625rem; }
+      #play.fit-answers .option { grid-template-columns: minmax(0, 1fr); }
+      #play.fit-answers .letter { display: none; }
+      #play .feedback:not(:empty) { font-size: .8125rem; }
+    }
+
+    @media (max-width: 380px) and (max-height: 550px) {
+      .question-active .layout { padding-top: 6px; }
+      .question-active .masthead { top: 15px; }
+      #play .question-panel { padding: 8px; }
+      #play h2 { font-size: 1rem; }
+      #play .option { min-height: 44px; }
+      #play .feedback:not(:empty) { font-size: .8125rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .celebration { display: none; }
@@ -818,6 +971,8 @@
       "Разминка позади! Впереди ещё два раунда и новые новогодние вопросы.",
       "До финала всего 20 вопросов. Самое время вспомнить всё, что знаешь про Новый год!"
     ];
+    const narrowGame = window.matchMedia("(max-width: 670px)");
+    const compactGame = window.matchMedia("(max-width: 670px), (max-width: 950px) and (max-height: 530px)");
     const sound = createSound();
     const answerDelay = 6000;
     const departureDuration = 310;
@@ -1082,11 +1237,22 @@
       heading.focus({ preventScroll: true });
     }
 
+    function fitAnswers(feedbackRoom = 0) {
+      if (!narrowGame.matches || ui.game.hidden || ui.play.hidden) return;
+      const visibleHeight = window.visualViewport?.height || window.innerHeight;
+      const questionBottom = ui.play.getBoundingClientRect().bottom + window.scrollY;
+      if (questionBottom + feedbackRoom + 8 > visibleHeight) {
+        ui.play.classList.add("fit-answers");
+      }
+    }
+
     function showQuestion() {
       const [text, choices, correct, explanation] = deck[round * roundSize + questionIndex];
       phase = "question";
+      document.body.classList.add("question-active");
       ui.summary.hidden = true;
       ui.play.hidden = false;
+      ui.play.classList.remove("fit-answers");
       ui.feedback.replaceChildren();
       ui.celebration.replaceChildren();
       ui.feedback.classList.remove("incorrect");
@@ -1109,6 +1275,7 @@
         ui.options.append(option);
       });
 
+      fitAnswers(120);
       animateCards(
         [{ opacity: 0, transform: "translate3d(-22px, -10px, 0)" },
          { opacity: 1, transform: "translate3d(0, 0, 0)" }],
@@ -1141,7 +1308,8 @@
       detail.textContent = explanation;
       ui.feedback.classList.toggle("incorrect", !isCorrect);
       ui.feedback.replaceChildren(title, detail);
-      ui.feedback.scrollIntoView({ block: "nearest" });
+      fitAnswers();
+      if (!compactGame.matches) ui.feedback.scrollIntoView({ block: "nearest" });
 
       const endsRound = questionIndex === roundSize - 1;
       const departure = endsRound ? null : animateCards(
@@ -1164,6 +1332,7 @@
     function showResult() {
       const lastRound = round === roundCount - 1;
       phase = lastRound ? "final" : "result";
+      document.body.classList.remove("question-active");
       ui["result-title"].textContent = lastRound ? "Викторина завершена" : `Раунд ${round + 1} завершён`;
       ui.result.textContent = lastRound ? `${totalScore} из ${questions.length}` : `${score} из ${roundSize}`;
       ui.next.hidden = lastRound;
@@ -1281,6 +1450,7 @@
       totalScore = 0;
       ui.intro.hidden = true;
       ui.game.hidden = false;
+      document.body.classList.add("game-started");
       ui["game-header"].hidden = false;
       ui.summary.classList.remove("final");
       ui["result-icon"].hidden = true;
@@ -1295,6 +1465,10 @@
       sound.toggle();
       ui["sound-toggle"].setAttribute("aria-pressed", sound.enabled);
       ui["sound-label"].textContent = sound.enabled ? "Звук вкл." : "Звук выкл.";
+    });
+
+    window.visualViewport?.addEventListener("resize", () => {
+      if (phase === "question" || phase === "feedback") fitAnswers(phase === "question" ? 120 : 0);
     });
 
     ui.start.addEventListener("click", () => {
