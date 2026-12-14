@@ -1043,7 +1043,12 @@
         oscillator.stop(time + length + .01);
       }
 
+      function isMobileAudio() {
+        return compactGame.matches || touchAudio.matches;
+      }
+
       function schedule() {
+        const mobile = isMobileAudio();
         const now = context.currentTime;
         if (nextNote < now) nextNote = now + .025;
         while (nextNote < now + .24) {
@@ -1053,11 +1058,11 @@
           const lead = melody[bar][slot];
           if (lead) {
             const [pitch, length] = lead;
-            note(pitch - down, nextNote, length * beat, .067, music, "sine", .052);
+            note(pitch - down, nextNote, length * beat, .067, music, mobile ? "triangle" : "sine", .052);
           }
           if (slot === 0) {
             note(bass - down, nextNote, 1.08 * beat, .080, music, "sine", .065);
-            note(bass + 12 - down, nextNote + .025, .81 * beat, .026, music, "sine", .075);
+            note(bass + 12 - down, nextNote + .025, .81 * beat, mobile ? .043 : .026, music, "sine", .075);
           }
           if (slot === 2 || slot === 4) {
             const voicing = bar === 6 && slot === 4 ? [54, 57, 60] : harmony;
@@ -1145,7 +1150,8 @@
         const now = context.currentTime;
         const musicOn = enabled && playing && context.state === "running";
         master.gain.setTargetAtTime(enabled ? .72 : 0, now, .018);
-        music.gain.setTargetAtTime(musicOn ? .055 : 0, now, .085);
+        const musicLevel = isMobileAudio() ? .16 : .055;
+        music.gain.setTargetAtTime(musicOn ? musicLevel : 0, now, .085);
 
         if (musicOn && scheduler === null) {
           nextNote = now + .04;
@@ -1210,7 +1216,7 @@
           open(() => {
             if (Date.now() - requestedAt > 700) return;
             const time = context.currentTime + .025;
-            const mobileError = kind === "wrong" && (compactGame.matches || touchAudio.matches);
+            const mobileError = kind === "wrong" && isMobileAudio();
             const notes = cues[mobileError ? "wrongMobile" : kind];
             const waveform = kind === "wrong" && !mobileError ? "sine" : "triangle";
             for (const [pitch, delay, length, volume] of notes) {
