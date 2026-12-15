@@ -867,39 +867,22 @@
       #play .feedback:not(:empty) { font-size: .875rem; }
     }
 
-    #question-cards {
-      --enter-x: -42px;
-      --enter-y: -24px;
-      --enter-scale: .975;
-      --enter-opacity: 0;
-      --leave-x: -34px;
-      --leave-y: -16px;
-      --leave-opacity: 0;
-      --enter-duration: 520ms;
-      --enter-motion: quiz-cards-in var(--enter-duration) cubic-bezier(.16,.76,.25,1) both;
+    #options .option {
+      animation: quiz-answer-appear 360ms var(--answer-appear-delay, 0ms) cubic-bezier(.22,.62,.34,1) backwards;
     }
 
-    #question-cards.question-arriving {
-      animation: var(--enter-motion);
-      will-change: transform, opacity;
+    #options .option:nth-child(2) { --answer-appear-delay: 105ms; }
+    #options .option:nth-child(3) { --answer-appear-delay: 210ms; }
+    #options .option:nth-child(4) { --answer-appear-delay: 315ms; }
+
+    @keyframes quiz-answer-appear {
+      from { opacity: 0; transform: translateY(-8px); visibility: hidden; }
+      to { opacity: 1; transform: translateY(0); visibility: visible; }
     }
 
-    #question-cards.question-leaving {
-      animation: var(--enter-motion),
-                 quiz-cards-out var(--leave-duration) var(--leave-delay) cubic-bezier(.36,0,.62,.48) forwards;
-    }
-
-    @keyframes quiz-cards-in {
-      from {
-        opacity: var(--enter-opacity);
-        transform: translate3d(var(--enter-x), var(--enter-y), 0) scale(var(--enter-scale));
-      }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-
-    @keyframes quiz-cards-out {
-      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-      to { opacity: var(--leave-opacity); transform: translate3d(var(--leave-x), var(--leave-y), 0) scale(1); }
+    @keyframes quiz-answer-fade {
+      from { opacity: 0; visibility: hidden; }
+      to { opacity: 1; visibility: visible; }
     }
 
     @media (max-width: 670px) {
@@ -908,16 +891,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *:not(#question-cards), *::before, *::after { animation: none !important; transition: none !important; }
-      #question-cards {
-        --enter-x: 0px;
-        --enter-y: 0px;
-        --enter-scale: 1;
-        --enter-opacity: .68;
-        --leave-x: 0px;
-        --leave-y: 0px;
-        --leave-opacity: .68;
-        --enter-duration: 200ms;
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      #options .option {
+        animation: quiz-answer-fade 260ms var(--answer-appear-delay, 0ms) ease-out backwards !important;
       }
       .celebration { display: none; }
     }
@@ -1079,7 +1055,7 @@
       ["intro", "start", "game", "game-header", "round", "position", "score",
        "progress", "progress-fill", "play", "question", "options", "feedback", "celebration",
        "summary", "result-title", "result", "result-icon", "result-message", "next",
-       "question-cards", "replay", "sound-toggle", "sound-label"]
+       "replay", "sound-toggle", "sound-label"]
         .map(id => [id, document.getElementById(id)])
     );
 
@@ -1105,9 +1081,6 @@
     const touchAudio = window.matchMedia("(pointer: coarse)");
     const sound = createSound();
     const answerDelay = 6000;
-    const departureDuration = 390;
-    ui["question-cards"].style.setProperty("--leave-duration", `${departureDuration}ms`);
-    ui["question-cards"].style.setProperty("--leave-delay", `${answerDelay - departureDuration}ms`);
     let deck;
     let round = 0;
     let questionIndex = 0;
@@ -1414,8 +1387,6 @@
 
     function showQuestion() {
       const [text, choices, correct, explanation] = deck[round * roundSize + questionIndex];
-      const cards = ui["question-cards"];
-      cards.classList.remove("question-arriving", "question-leaving");
       phase = "question";
       document.body.classList.add("question-active");
       ui.summary.hidden = true;
@@ -1445,9 +1416,6 @@
 
       fitAnswers();
       focusAtTop(ui.question);
-      // Resolve the unanimated style so the entrance restarts on each question.
-      cards.getBoundingClientRect();
-      cards.classList.add("question-arriving");
     }
 
     function revealAnswer(selected, correct, correctText, explanation) {
@@ -1478,7 +1446,6 @@
       if (!compactGame.matches) ui.feedback.scrollIntoView({ block: "nearest" });
 
       const endsRound = questionIndex === roundSize - 1;
-      if (!endsRound) ui["question-cards"].classList.add("question-leaving");
 
       window.setTimeout(() => {
         if (endsRound) {
