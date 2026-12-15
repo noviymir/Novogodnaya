@@ -817,26 +817,33 @@
       #play .feedback:not(:empty) { font-size: .875rem; }
     }
 
+    #play { overflow: hidden; overflow: clip; }
+
     #question-cards {
-      --enter-x: -42px;
-      --enter-y: -24px;
-      --enter-scale: .975;
-      --enter-opacity: 0;
-      --leave-x: -34px;
-      --leave-y: -16px;
-      --leave-opacity: 0;
-      --enter-duration: 520ms;
-      --enter-motion: quiz-cards-in var(--enter-duration) cubic-bezier(.16,.76,.25,1) both;
+      --enter-x: clamp(-148px, -19vw, -68px);
+      --enter-y: clamp(-94px, -13vw, -46px);
+      --enter-scale: .97;
+      --enter-opacity: .55;
+      --leave-x: clamp(74px, 22vw, 165px);
+      --leave-y: clamp(49px, 14vw, 102px);
+      --leave-opacity: .20;
+      --enter-duration: 560ms;
     }
 
     #question-cards.question-arriving {
-      animation: var(--enter-motion);
+      animation-name: quiz-cards-in;
+      animation-duration: var(--enter-duration);
+      animation-timing-function: cubic-bezier(.20,.69,.30,1);
+      animation-fill-mode: both;
       will-change: transform, opacity;
     }
 
     #question-cards.question-leaving {
-      animation: var(--enter-motion),
-                 quiz-cards-out var(--leave-duration) var(--leave-delay) cubic-bezier(.36,0,.62,.48) forwards;
+      animation-name: quiz-cards-in, quiz-cards-out;
+      animation-duration: var(--enter-duration), var(--leave-duration);
+      animation-delay: 0ms, var(--leave-delay);
+      animation-timing-function: cubic-bezier(.20,.69,.30,1), cubic-bezier(.32,.08,.54,.87);
+      animation-fill-mode: both, forwards;
     }
 
     @keyframes quiz-cards-in {
@@ -844,11 +851,13 @@
         opacity: var(--enter-opacity);
         transform: translate3d(var(--enter-x), var(--enter-y), 0) scale(var(--enter-scale));
       }
+      37% { opacity: 1; }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     @keyframes quiz-cards-out {
       from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      55% { opacity: .96; }
       to { opacity: var(--leave-opacity); transform: translate3d(var(--leave-x), var(--leave-y), 0) scale(1); }
     }
 
@@ -859,7 +868,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       *:not(#question-cards), *::before, *::after { animation: none !important; transition: none !important; }
-      #question-cards {
+      :root:not(.card-flight-enabled) #question-cards {
         --enter-x: 0px;
         --enter-y: 0px;
         --enter-scale: 1;
@@ -1038,9 +1047,12 @@
     const touchAudio = window.matchMedia("(pointer: coarse)");
     const sound = createSound();
     const answerDelay = 6000;
-    const departureDuration = 390;
+    const departureDuration = 490;
     ui["question-cards"].style.setProperty("--leave-duration", `${departureDuration}ms`);
     ui["question-cards"].style.setProperty("--leave-delay", `${answerDelay - departureDuration}ms`);
+    if (new URLSearchParams(window.location.search).get("motion") === "full") {
+      document.documentElement.classList.add("card-flight-enabled");
+    }
     let deck;
     let round = 0;
     let questionIndex = 0;
