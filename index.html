@@ -45,12 +45,19 @@
     }
 
     .winter {
+      isolation: isolate;
+      background: #080e29;
+    }
+
+    .winter::after {
+      position: absolute;
+      inset: -15%;
+      z-index: -1;
+      content: "";
       background:
         radial-gradient(ellipse at 12% 25%, #502d82 0%, transparent 58%),
         radial-gradient(ellipse at 88% 55%, #155477 0%, transparent 55%),
-        radial-gradient(ellipse at 67% 5%, #20408a 0%, transparent 46%),
-        #080e29;
-      background-size: 145% 145%;
+        radial-gradient(ellipse at 67% 5%, #20408a 0%, transparent 46%);
       animation: winter-light 36s ease-in-out infinite alternate;
     }
 
@@ -104,7 +111,10 @@
       background: #cedeef;
     }
 
-    @keyframes winter-light { from { background-position: 0% 40%; } to { background-position: 94% 63%; } }
+    @keyframes winter-light {
+      from { transform: translate3d(-6%, -4%, 0); }
+      to { transform: translate3d(7%, 4%, 0) scale(1.045); }
+    }
     @keyframes drift {
       from { transform: translate3d(-5px, -12px, 0) rotate(-12deg); }
       to { transform: translate3d(27px, 26px, 0) rotate(15deg); }
@@ -807,8 +817,58 @@
       #play .feedback:not(:empty) { font-size: .875rem; }
     }
 
+    #question-cards {
+      --enter-x: -42px;
+      --enter-y: -24px;
+      --enter-scale: .975;
+      --enter-opacity: 0;
+      --leave-x: -34px;
+      --leave-y: -16px;
+      --leave-opacity: 0;
+      --enter-duration: 520ms;
+      --enter-motion: quiz-cards-in var(--enter-duration) cubic-bezier(.16,.76,.25,1) both;
+    }
+
+    #question-cards.question-arriving {
+      animation: var(--enter-motion);
+      will-change: transform, opacity;
+    }
+
+    #question-cards.question-leaving {
+      animation: var(--enter-motion),
+                 quiz-cards-out var(--leave-duration) var(--leave-delay) cubic-bezier(.36,0,.62,.48) forwards;
+    }
+
+    @keyframes quiz-cards-in {
+      from {
+        opacity: var(--enter-opacity);
+        transform: translate3d(var(--enter-x), var(--enter-y), 0) scale(var(--enter-scale));
+      }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes quiz-cards-out {
+      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      to { opacity: var(--leave-opacity); transform: translate3d(var(--leave-x), var(--leave-y), 0) scale(1); }
+    }
+
+    @media (max-width: 670px) {
+      .spark { box-shadow: 0 0 6px var(--spark); }
+      .final-spark { box-shadow: 0 0 6px var(--color); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      *:not(#question-cards), *::before, *::after { animation: none !important; transition: none !important; }
+      #question-cards {
+        --enter-x: 0px;
+        --enter-y: 0px;
+        --enter-scale: 1;
+        --enter-opacity: .68;
+        --leave-x: 0px;
+        --leave-y: 0px;
+        --leave-opacity: .68;
+        --enter-duration: 200ms;
+      }
       .celebration { display: none; }
     }
   </style>
@@ -978,7 +1038,9 @@
     const touchAudio = window.matchMedia("(pointer: coarse)");
     const sound = createSound();
     const answerDelay = 6000;
-    const departureDuration = 310;
+    const departureDuration = 390;
+    ui["question-cards"].style.setProperty("--leave-duration", `${departureDuration}ms`);
+    ui["question-cards"].style.setProperty("--leave-delay", `${answerDelay - departureDuration}ms`);
     let deck;
     let round = 0;
     let questionIndex = 0;
@@ -1242,12 +1304,6 @@
       return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
 
-    function animateCards(frames, timing) {
-      const cards = ui["question-cards"];
-      if (reducedMotion() || typeof cards.animate !== "function") return null;
-      return cards.animate(frames, timing);
-    }
-
     function shuffle(items) {
       const copy = items.slice();
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1291,6 +1347,8 @@
 
     function showQuestion() {
       const [text, choices, correct, explanation] = deck[round * roundSize + questionIndex];
+      const cards = ui["question-cards"];
+      cards.classList.remove("question-arriving", "question-leaving");
       phase = "question";
       document.body.classList.add("question-active");
       ui.summary.hidden = true;
@@ -1319,12 +1377,10 @@
       });
 
       fitAnswers();
-      animateCards(
-        [{ opacity: 0, transform: "translate3d(-22px, -10px, 0)" },
-         { opacity: 1, transform: "translate3d(0, 0, 0)" }],
-        { duration: 460, easing: "cubic-bezier(.16,.83,.31,1)" }
-      );
       focusAtTop(ui.question);
+      // Resolve the unanimated style so the entrance restarts on each question.
+      cards.getBoundingClientRect();
+      cards.classList.add("question-arriving");
     }
 
     function revealAnswer(selected, correct, correctText, explanation) {
@@ -1355,14 +1411,9 @@
       if (!compactGame.matches) ui.feedback.scrollIntoView({ block: "nearest" });
 
       const endsRound = questionIndex === roundSize - 1;
-      const departure = endsRound ? null : animateCards(
-        [{ opacity: 1, transform: "translate3d(0, 0, 0)" },
-         { opacity: 0, transform: "translate3d(-25px, -8px, 0)" }],
-        { duration: departureDuration, delay: answerDelay - departureDuration, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" }
-      );
+      if (!endsRound) ui["question-cards"].classList.add("question-leaving");
 
       window.setTimeout(() => {
-        if (departure) departure.cancel();
         if (endsRound) {
           showResult();
         } else {
