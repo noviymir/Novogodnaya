@@ -60,55 +60,65 @@
 
     .winter-flurries {
       position: absolute;
-      inset-inline: clamp(11px, 3.4vw, 56px);
-      bottom: max(6px, env(safe-area-inset-bottom, 0px));
+      inset-inline: clamp(13px, 4vw, 66px);
+      bottom: max(9px, env(safe-area-inset-bottom, 0px));
+      height: clamp(112px, 21vh, 204px);
       display: grid;
-      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: 1fr auto;
       justify-items: center;
-      align-items: end;
+      align-items: start;
     }
 
     .winter-flake {
-      --flake-size: clamp(12px, 1.35vw, 21px);
-      --flake-lift: clamp(10px, 3vh, 30px);
-      --flake-speed: 16s;
+      --flake-size: clamp(24px, 6.6vw, 42px);
+      --flake-drop: 12px;
+      --flake-shift: 0px;
+      --flake-speed: 18s;
       --flake-delay: -3s;
-      margin-bottom: var(--flake-lift);
-      color: #b6d2fb;
+      margin-top: var(--flake-drop);
+      color: #e2ecff;
+      font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
       font-size: var(--flake-size);
       line-height: 1;
-      opacity: .52;
+      opacity: .14;
       animation: bottom-flurry var(--flake-speed) var(--flake-delay) ease-in-out infinite alternate;
     }
 
     .winter-flake:nth-child(2n) {
-      --flake-size: clamp(17px, 2.1vw, 30px);
-      --flake-lift: clamp(21px, 5vh, 49px);
-      --flake-speed: 20s;
+      --flake-size: clamp(32px, 9.8vw, 56px);
+      --flake-drop: 31px;
+      --flake-speed: 24s;
       --flake-delay: -9s;
-      opacity: .43;
     }
 
     .winter-flake:nth-child(3n) {
-      --flake-size: clamp(10px, .99vw, 16px);
-      --flake-lift: clamp(26px, 6vh, 59px);
-      --flake-speed: 15s;
-      --flake-delay: -12s;
+      --flake-size: clamp(19px, 5.3vw, 32px);
+      --flake-drop: 4px;
+      --flake-speed: 20s;
+      --flake-delay: -13s;
     }
 
-    .winter-flake:nth-child(5) {
-      --flake-size: clamp(21px, 2.5vw, 35px);
-      --flake-lift: clamp(16px, 3.6vh, 35px);
+    .winter-flake:nth-child(5), .winter-flake:nth-child(10) {
+      --flake-size: clamp(48px, 14.5vw, 76px);
       --flake-delay: -7s;
-      opacity: .46;
     }
 
-    .winter-flake:nth-child(n + 9) { --flake-lift: 2px; }
-    .winter-flake:nth-child(10) { --flake-lift: 0px; }
+    .winter-flake:nth-child(6), .winter-flake:nth-child(7) { --flake-drop: 0px; }
+
+    .winter-flake:nth-child(n + 8) {
+      --flake-shift: clamp(5px, 2vw, 22px);
+      align-self: end;
+      margin-top: 0;
+      margin-bottom: 4px;
+    }
+
+    .winter-flake:nth-child(2n + 9) { margin-bottom: 16px; }
+    .winter-flake:nth-child(14) { --flake-shift: 0px; }
 
     @keyframes bottom-flurry {
-      from { transform: translate3d(-4px, 2px, 0) rotate(-8deg); }
-      to { transform: translate3d(5px, -5px, 0) rotate(9deg); }
+      from { transform: translate3d(calc(var(--flake-shift) - 4px), 2px, 0) rotate(-8deg); }
+      to { transform: translate3d(calc(var(--flake-shift) + 6px), -6px, 0) rotate(9deg); }
     }
 
     @media (max-width: 670px) {
@@ -920,6 +930,9 @@
     <span class="drift star-one">✦</span>
     <span class="drift winter-ball"></span>
     <div class="winter-flurries">
+      <span class="winter-flake">❄︎</span>
+      <span class="winter-flake">❄︎</span>
+      <span class="winter-flake">❄︎</span>
       <span class="winter-flake">❄︎</span>
       <span class="winter-flake">❄︎</span>
       <span class="winter-flake">❄︎</span>
