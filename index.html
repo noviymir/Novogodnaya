@@ -1146,7 +1146,7 @@
           </div>
           <div id="options" class="options" role="group" aria-labelledby="question"></div>
         </div>
-        <button id="advance-question" class="action advance-question" type="button" hidden>Перейти сразу к следующему вопросу</button>
+        <button id="advance-question" class="action advance-question" type="button" hidden>Следующий вопрос</button>
         <div id="feedback" class="feedback" role="status" aria-atomic="true"></div>
       </section>
       <section id="summary" class="content summary" aria-labelledby="result-title" hidden>
@@ -1626,7 +1626,7 @@
       const advanceButton = ui["advance-question"];
       advanceButton.textContent = questionIndex === roundSize - 1
         ? (round === roundCount - 1 ? "Посмотреть итог викторины" : "Посмотреть результат раунда")
-        : "Перейти сразу к следующему вопросу";
+        : "Следующий вопрос";
       advanceButton.hidden = false;
       fitAnswers();
       advanceButton.scrollIntoView({ block: "nearest" });
