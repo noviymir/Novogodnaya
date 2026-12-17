@@ -531,6 +531,15 @@
       --tile: #55283e;
     }
 
+    .advance-question {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      padding: 8px 14px;
+      font-size: 1rem;
+      text-wrap: balance;
+    }
+
     .feedback:not(:empty) {
       margin-top: 18px;
       padding: 13px 16px;
@@ -1137,6 +1146,7 @@
           </div>
           <div id="options" class="options" role="group" aria-labelledby="question"></div>
         </div>
+        <button id="advance-question" class="action advance-question" type="button" hidden>Перейти сразу к следующему вопросу</button>
         <div id="feedback" class="feedback" role="status" aria-atomic="true"></div>
       </section>
       <section id="summary" class="content summary" aria-labelledby="result-title" hidden>
@@ -1224,7 +1234,7 @@
       ["intro", "start", "game", "game-header", "round", "position", "score",
        "progress", "progress-fill", "play", "question", "options", "feedback", "celebration",
        "summary", "result-title", "result", "result-icon", "result-message", "next",
-       "replay", "sound-toggle", "sound-label"]
+       "advance-question", "replay", "sound-toggle", "sound-label"]
         .map(id => [id, document.getElementById(id)])
     );
 
@@ -1250,6 +1260,7 @@
     const touchAudio = window.matchMedia("(pointer: coarse)");
     const sound = createSound();
     const answerDelay = 5000;
+    let advanceTimer;
     let deck;
     let round = 0;
     let questionIndex = 0;
@@ -1561,6 +1572,7 @@
       ui.summary.hidden = true;
       ui.play.hidden = false;
       ui.play.classList.remove("fit-answers", "fit-feedback");
+      ui["advance-question"].hidden = true;
       ui.feedback.replaceChildren();
       ui.celebration.replaceChildren();
       ui.feedback.classList.remove("incorrect");
@@ -1611,20 +1623,28 @@
       detail.textContent = explanation;
       ui.feedback.classList.toggle("incorrect", !isCorrect);
       ui.feedback.replaceChildren(title, detail);
+      const advanceButton = ui["advance-question"];
+      advanceButton.textContent = questionIndex === roundSize - 1
+        ? (round === roundCount - 1 ? "Посмотреть итог викторины" : "Посмотреть результат раунда")
+        : "Перейти сразу к следующему вопросу";
+      advanceButton.hidden = false;
       fitAnswers();
-      if (!compactGame.matches) ui.feedback.scrollIntoView({ block: "nearest" });
-
-      const endsRound = questionIndex === roundSize - 1;
-
-      window.setTimeout(() => {
-        if (endsRound) {
-          showResult();
-        } else {
-          questionIndex++;
-          showQuestion();
-        }
-      }, answerDelay);
+      advanceButton.scrollIntoView({ block: "nearest" });
+      advanceTimer = window.setTimeout(advanceAfterAnswer, answerDelay);
     }
+
+    function advanceAfterAnswer() {
+      if (phase !== "feedback") return;
+      window.clearTimeout(advanceTimer);
+      if (questionIndex === roundSize - 1) {
+        showResult();
+      } else {
+        questionIndex++;
+        showQuestion();
+      }
+    }
+
+    ui["advance-question"].addEventListener("click", advanceAfterAnswer);
 
     function showResult() {
       const lastRound = round === roundCount - 1;
